@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { UnitBlueprint } from "../../interfaces";
 import { Coalition } from "../../types/types";
@@ -5,6 +6,7 @@ import { getWikipediaImage } from "../../other/utils";
 import { FaQuestionCircle } from "react-icons/fa";
 
 export function OlUnitSummary(props: { blueprint: UnitBlueprint; coalition: Coalition }) {
+  const t = useTranslation();
   const [imageUrl, setImageUrl] = useState(null as string | null);
   const [summary, setSummary] = useState(null as string | null);
   const [hover, setHover] = useState(false);
@@ -68,7 +70,7 @@ export function OlUnitSummary(props: { blueprint: UnitBlueprint; coalition: Coal
         {imageUrl && (
           <div className="flex w-full min-w-0 gap-1 text-sm text-gray-500">
             <FaQuestionCircle className={`my-auto min-w-4`} />
-            <div className={`my-auto max-w-full truncate`}>Hover to show image</div>
+            <div className={`my-auto max-w-full truncate`}>{t("Hover to show image")}</div>
           </div>
         )}
       </div>

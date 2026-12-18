@@ -1,0 +1,23 @@
+Olympus v2.0.5 TCP server overlay   |   SERVER ONLY
+
+Stop the Olympus Node service. Back up frontend/build/www.js and merge the
+frontend folder into the existing Olympus installation. Keep all other files.
+Works with stock v2.0.5 app.js or the previous data-only app.js.
+Start the server normally with the Manager. The log should say
+"Olympus v2.0.5 TCP/TLS listening on 4513" if frontend.port is 4513.
+
+Use the existing frontend.port in olympus.json. This replaces the website
+listener. The HTTPS settings are unused. Forward only the game TCP port for
+this service. Keep the DLL's backend.address on localhost and its port private.
+The Express adapter listens only on loopback. Manager can check its status
+via localhost. Its browser shortcut cannot open the game. Use the portable
+client and standard Olympus login.
+Local auto-login is disabled for relayed players. HTTP header SSO is unsupported.
+Built-in SRS is separate. Existing SRS users can keep using their own clients.
+
+Keep frontend/cert/server.key PRIVATE. Back it up with server.crt. Restore
+both after a reinstall. Give players only the clean Olympus Client folder in
+Olympus-Players-v2.0.5 with
+the matching server-public-key.pem. No client certificates are required.
+A server upgrade may replace www.js. To roll back, restore your original
+www.js and matching old client. This build does not support HTTP clients.

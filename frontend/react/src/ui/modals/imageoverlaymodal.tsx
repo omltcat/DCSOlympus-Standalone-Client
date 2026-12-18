@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Modal } from "./components/modal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -10,6 +11,7 @@ import { OlNumberInput } from "../components/olnumberinput";
 import { OlStringInput } from "../components/olstringinput";
 
 export function ImageOverlayModal(props: { open: boolean }) {
+    const t = useTranslation();
     const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
     const [appSubState, setAppSubState] = useState(NO_SUBSTATE);
     const [bound1Lat, setBound1Lat] = useState("0");
@@ -61,13 +63,13 @@ export function ImageOverlayModal(props: { open: boolean }) {
                           dark:text-white
                         `}
                     >
-                        Import Image Overlay
+                        {t("Import Image Overlay")}
                     </span>
 
-                    <span className="text-gray-400">Enter the corner coordinates of the image overlay to be imported.</span>
+                    <span className="text-gray-400">{t("Enter the corner coordinates of the image overlay to be imported.")}</span>
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between">
-                            <div className="text-gray-300">Corner 1 latitude </div>
+                            <div className="text-gray-300">{t("Corner 1 latitude")} </div>
                             <div>
                             <OlStringInput
                                 value={String(bound1Lat)}
@@ -76,7 +78,7 @@ export function ImageOverlayModal(props: { open: boolean }) {
                                 }}
                             />
                             </div>
-                            <div className="text-gray-300">Corner 1 longitude </div>
+                            <div className="text-gray-300">{t("Corner 1 longitude")} </div>
                             <div>
                             <OlStringInput
                                 value={String(bound1Lon)}
@@ -87,7 +89,7 @@ export function ImageOverlayModal(props: { open: boolean }) {
                             </div>
                         </div>
                         <div className="flex items-center justify-between">
-                            <div className="text-gray-300">Corner 2 latitude </div>
+                            <div className="text-gray-300">{t("Corner 2 latitude")} </div>
                             <div>
                             <OlStringInput
                                 value={String(bound2Lat)}
@@ -96,7 +98,7 @@ export function ImageOverlayModal(props: { open: boolean }) {
                                 }}
                             />
                             </div>
-                            <div className="text-gray-300">Corner 2 longitude </div>
+                            <div className="text-gray-300">{t("Corner 2 longitude")} </div>
                             <div>
                             <OlStringInput
                                 value={String(bound2Lon)}
@@ -112,7 +114,7 @@ export function ImageOverlayModal(props: { open: boolean }) {
                         `)}
                           text-sm
                         `}>
-                            Please enter valid latitude and longitude values in decimal degrees format (e.g. 37.7749, -122.4194). Latitude must be between -90 and 90, and longitude must be between -180 and 180.
+                            {t("Please enter valid latitude and longitude values in decimal degrees format (e.g. 37.7749, -122.4194). Latitude must be between -90 and 90, and longitude must be between -180 and 180.")}
                         </div>
                     </div>
                 </div>
@@ -153,7 +155,7 @@ export function ImageOverlayModal(props: { open: boolean }) {
                           hover:bg-blue-800
                         `}
                     >
-                        Continue
+                        {t("Continue")}
                         <FontAwesomeIcon icon={faArrowRight} />
                     </button>
 
@@ -171,7 +173,7 @@ export function ImageOverlayModal(props: { open: boolean }) {
                           hover:bg-blue-800
                         `}
                     >
-                        Back
+                        {t("Back")}
                     </button>
                 </div>
             </div>

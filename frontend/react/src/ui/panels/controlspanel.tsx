@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "../language";
 import { faFighterJet, faHandPointer, faJetFighter, faMap, IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { DrawSubState, MAP_OPTIONS_DEFAULTS, NO_SUBSTATE, OlympusState, OlympusSubState, SpawnSubState } from "../../constants/constants";
@@ -8,6 +9,7 @@ import { MapToolBar } from "./maptoolbar";
 import { CoordinatesPanel } from "./coordinatespanel";
 
 export function ControlsPanel(props: {}) {
+  const t = useTranslation();
   const [controls, setControls] = useState(
     null as
       | {
@@ -208,7 +210,7 @@ export function ControlsPanel(props: {}) {
               dark:bg-olympus-800/90 dark:text-gray-200
             `}
           >
-            <div className="my-auto overflow-hidden text-nowrap">{control.text}</div>
+            <div className="my-auto overflow-hidden text-nowrap">{t(control.text)}</div>
             <div
               className={`
                 ml-auto flex gap-1 rounded-full bg-olympus-500 px-2 py-0.5
@@ -219,7 +221,7 @@ export function ControlsPanel(props: {}) {
                 return (
                   <div key={idx} className="flex gap-1">
                     <div>
-                      {typeof action === "string" || typeof action === "number" ? action : <FontAwesomeIcon icon={action} className={`
+                      {typeof action === "string" ? t(action) : typeof action === "number" ? action : <FontAwesomeIcon icon={action} className={`
                         my-auto ml-auto
                       `} />}
                     </div>

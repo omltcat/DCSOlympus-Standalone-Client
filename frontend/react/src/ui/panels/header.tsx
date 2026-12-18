@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import { faCompass } from "@fortawesome/free-regular-svg-icons";
 import { faCamera, faDrawPolygon, faFlag, faObjectGroup, faSkull, faTriangleExclamation, faVolumeHigh, faWifi } from "@fortawesome/free-solid-svg-icons";
 import React, { useEffect, useRef, useState } from "react";
@@ -21,11 +22,15 @@ import {
   MapOptionsChangedEvent,
   MapSourceChangedEvent,
   SessionDataChangedEvent,
-  SessionDataLoadedEvent,
   SessionDataSavedEvent,
 } from "../../events";
 import { OlympusConfig } from "../../interfaces";
 import { getApp, IP, VERSION } from "../../olympusapp";
+import { DCS_ACCURATE, DCS_LOCAL, hasLocalMap } from "../../map/dcsaccurate";
+import catalog from "../../map/terrain.json";
+import { Modal } from "../modals/components/modal";
+import { FaDownload } from "react-icons/fa6";
+import { createPortal } from "react-dom";
 import { OlDropdown, OlDropdownItem } from "../components/oldropdown";
 import { OlExpandingTooltip } from "../components/olexpandingtooltip";
 import {
@@ -42,10 +47,58 @@ import {
 import { OlLabelToggle } from "../components/ollabeltoggle";
 import { OlLockStateButton, OlRoundStateButton, OlStateButton } from "../components/olstatebutton";
 
+const mapFolder = decodeURIComponent(document.querySelector<HTMLMetaElement>('meta[name="olympus-maps"]')?.dataset.folder ?? "");
+
+/**
+ * @param props Availability of the current mission's archive in the portable client.
+ * @returns The toolbar button and Olympus download dialog.
+ */
+function MapDownloads({ available }: { available: boolean }) {
+  const t = useTranslation();
+  const [open, setOpen] = useState(false);
+  const title = t("Download Offline Map");
+  return (
+    <>
+      <button type="button" aria-label={title} title={available ? title : t("Current map not installed")}
+        className="relative my-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-700 text-gray-100 hover:bg-gray-600"
+        onClick={() => setOpen(true)}>
+        <FaDownload />
+        {!available && (
+          <span className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">!</span>
+        )}
+      </button>
+      {createPortal(
+        <Modal open={open} size="tall" onClose={() => setOpen(false)}>
+          <div className="flex flex-col gap-4 text-gray-200">
+            <h1 className="text-3xl font-semibold">{title}</h1>
+            <div className="flex flex-col gap-1 text-sm">
+              <span>{t("With DCS Map (Local), panning and zooming load imagery from your computer without repeated online downloads.")}</span>
+              <span>{t("Save the PMTiles files in this folder")}</span>
+              <code className="select-text break-all rounded-md bg-olympus-900 px-3 py-2 text-white">{mapFolder}</code>
+              <span>{t("Keep the original filenames. Restart the client and refresh the browser after downloading.")}</span>
+            </div>
+            <div className="divide-y divide-gray-700 text-sm">
+              {catalog.maps.map(([key, name, file]) => (
+                <div key={key} className="flex items-center gap-3 py-1.5">
+                  <span className="flex-1">{t(name)}</span>
+                  {hasLocalMap(key) && <FaCheck className="text-green-400" title={t("Installed")} />}
+                  <a href={catalog.base + file} target="_blank" rel="noreferrer" className="select-text text-blue-300 hover:underline">{file}</a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Modal>, document.body
+      )}
+    </>
+  );
+}
+
 export function Header() {
+  const t = useTranslation();
   const [mapHiddenTypes, setMapHiddenTypes] = useState(MAP_HIDDEN_TYPES_DEFAULTS);
   const [mapOptions, setMapOptions] = useState(MAP_OPTIONS_DEFAULTS);
   const [mapSource, setMapSource] = useState("");
+  const [localAvailable, setLocalAvailable] = useState(false);
   const [mapSources, setMapSources] = useState([] as string[]);
   const [scrolledLeft, setScrolledLeft] = useState(true);
   const [scrolledRight, setScrolledRight] = useState(false);
@@ -76,6 +129,7 @@ export function Header() {
     });
     MapSourceChangedEvent.on((source) => {
       setMapSource(source);
+      setLocalAvailable(getApp().getMap().hasLocalTerrain());
     });
     ConfigLoadedEvent.on((config: OlympusConfig) => {
       // Timeout needed to make sure the map configuration has updated
@@ -90,12 +144,11 @@ export function Header() {
     });
     SessionDataChangedEvent.on(() => setSavingSessionData(true));
     SessionDataSavedEvent.on(() => setSavingSessionData(false));
-    SessionDataLoadedEvent.on((sessionData) => {
-      sessionData.mapSource && setMapSource(sessionData.mapSource.id);
-    });
     EnabledCommandModesChangedEvent.on((enabledCommandModes) => setEnabledCommandModes(enabledCommandModes));
     AudioManagerStateChangedEvent.on((state) => setAudioState(state as AudioManagerState));
 
+    // Portable clients display their bundled version without polling GitHub.
+    if (import.meta.env.MODE === "portable") return;
     /* Check if we are running the latest version */
     const request = new Request("https://raw.githubusercontent.com/Pax1601/DCSOlympus/main/version.json");
     fetch(request)
@@ -217,14 +270,14 @@ export function Header() {
             lg:flex
           `}
         >
-          <div className="mr-2 flex flex-col items-start">
+          {import.meta.env.MODE !== "portable" && <div className="mr-2 flex flex-col items-start">
             <div
               className={`
                 pt-1 text-xs text-gray-800
                 dark:text-gray-400
               `}
             >
-              Connected to
+              {t("Connected to")}
             </div>
             <div
               className={`
@@ -235,7 +288,7 @@ export function Header() {
             >
               {IP}
             </div>
-          </div>
+          </div>}
           <div className="w-8">
             {savingSessionData ? (
               <div className="text-white">
@@ -253,18 +306,20 @@ export function Header() {
               </div>
             )}
           </div>
-          {isDevVersion ? (
-            <div className={`text-gray-400`}>Development build</div>
+          {import.meta.env.MODE === "portable" ? (
+            <div className="text-gray-400">{VERSION}</div>
+          ) : isDevVersion ? (
+            <div className={`text-gray-400`}>{t("Development build")}</div>
           ) : (
             <>
               <div>
                 {!isLatestVersion && (
                   <div className={`animate-pulse text-gray-400`}>
-                    <span className={`font-bold`}>New version available:</span> {latestVersion}
+                    <span className={`font-bold`}>{t("New version available:")}</span> {latestVersion}
                   </div>
                 )}
               </div>
-              <div>{!isBetaVersion && <div className={`text-gray-400`}>beta version</div>}</div>
+              <div>{!isBetaVersion && <div className={`text-gray-400`}>{t("beta version")}</div>}</div>
             </>
           )}
         </div>
@@ -293,7 +348,7 @@ export function Header() {
               }
             }}
           >
-            <span className="my-auto text-nowrap font-bold">Game Master</span>
+            <span className="my-auto text-nowrap font-bold">{t("Game Master")}</span>
             {enabledCommandModes.length > 1 && (
               <>
                 {loadingNewCommandMode ? <FaSpinner className={`
@@ -327,7 +382,7 @@ export function Header() {
               }
             }}
           >
-            <span className="my-auto text-nowrap font-bold">BLUE Commander</span>
+            <span className="my-auto text-nowrap font-bold">{t("BLUE Commander")}</span>
             {enabledCommandModes.length > 1 && (
               <>
                 {loadingNewCommandMode ? (
@@ -366,7 +421,7 @@ export function Header() {
               }
             }}
           >
-            <span className="my-auto text-nowrap font-bold">RED Commander</span>
+            <span className="my-auto text-nowrap font-bold">{t("RED Commander")}</span>
             {enabledCommandModes.length > 1 && (
               <>
                 {loadingNewCommandMode ? (
@@ -386,21 +441,20 @@ export function Header() {
             }}
             tooltip={() => (
               <OlExpandingTooltip
-                title="Lock/unlock protected units"
+                title={t("Lock/unlock protected units")}
                 content={
                   <>
                     <p>
-                      By default, Mission Editor units are protected from being commanded or deleted. This option allows you to unlock them, so they can be
-                      commanded or deleted like any other unit.{" "}
+                      {t("By default, Mission Editor units are protected from being commanded or deleted. This option allows you to unlock them, so they can be commanded or deleted like any other unit.")}{" "}
                     </p>
-                    <p>If units are protected, you will still be able to control them, but a prompt will be shown to require your confirmation. </p>
-                    <p>Once a unit has been commanded, it will be unlocked and will become an Olympus unit, completely abandoning its previuos mission. </p>
+                    <p>{t("If units are protected, you will still be able to control them, but a prompt will be shown to require your confirmation.")} </p>
+                    <p>{t("Once a unit has been commanded, it will be unlocked and will become an Olympus unit, completely abandoning its previuos mission.")} </p>
                   </>
                 }
               />
             )}
           />
-          <OlRoundStateButton
+          {import.meta.env.MODE !== "portable" && <OlRoundStateButton
             checked={audioState === AudioManagerState.RUNNING}
             onClick={() => {
               audioState === AudioManagerState.RUNNING ? getApp().getAudioManager().stop() : getApp().getAudioManager().start();
@@ -412,21 +466,20 @@ export function Header() {
             }
             tooltip={() => (
               <OlExpandingTooltip
-                title="Enable/disable audio"
+                title={t("Enable/disable audio")}
                 content={
                   <>
-                    <p>If this option is enabled, you will be able to access the radio and audio features of DCS Olympus. </p>
-                    <p>For this to work, a SRS Server need to be installed and running on the same machine on which the DCS Olympus server is running.</p>
+                    <p>{t("If this option is enabled, you will be able to access the radio and audio features of DCS Olympus.")} </p>
+                    <p>{t("For this to work, a SRS Server need to be installed and running on the same machine on which the DCS Olympus server is running.")}</p>
                     <p>
-                      For security reasons, this feature will only work if a secure connection (i.e., using https) is established with the server. It is also
-                      suggested to use Google Chrome for optimal compatibility.{" "}
+                      {t("For security reasons, this feature will only work if a secure connection (i.e., using https) is established with the server. It is also suggested to use Google Chrome for optimal compatibility.")}{" "}
                     </p>
                   </>
                 }
               />
             )}
             icon={faVolumeHigh}
-          />
+          />}
         </div>
         <div className={`h-8 w-0 border-l-[2px] border-gray-700`}></div>
         <div className={`flex h-fit flex-row items-center justify-start gap-1`}>
@@ -443,7 +496,7 @@ export function Header() {
                 }}
                 checked={!mapHiddenTypes[entry[0]]}
                 icon={entry[1]}
-                tooltip={"Hide/show " + entry[0] + " units"}
+                tooltip={t("Hide/show " + entry[0] + " units")}
               />
             );
           })}
@@ -455,21 +508,21 @@ export function Header() {
             checked={!mapHiddenTypes["blue"]}
             icon={faFlag}
             className={"!text-blue-500"}
-            tooltip={"Hide/show blue units"}
+            tooltip={t("Hide/show blue units")}
           />
           <OlRoundStateButton
             onClick={() => getApp().getMap().setHiddenType("red", !mapHiddenTypes["red"])}
             checked={!mapHiddenTypes["red"]}
             icon={faFlag}
             className={"!text-red-500"}
-            tooltip={"Hide/show red units"}
+            tooltip={t("Hide/show red units")}
           />
           <OlRoundStateButton
             onClick={() => getApp().getMap().setHiddenType("neutral", !mapHiddenTypes["neutral"])}
             checked={!mapHiddenTypes["neutral"]}
             icon={faFlag}
             className={"!text-gray-500"}
-            tooltip={"Hide/show neutral units"}
+            tooltip={t("Hide/show neutral units")}
           />
         </div>
         <div className={`h-8 w-0 border-l-[2px] border-gray-700`}></div>
@@ -484,11 +537,11 @@ export function Header() {
                 tooltip={() => {
                   return (
                     <OlExpandingTooltip
-                      title={"Hide/show " + entry[0] + " units."}
+                      title={t("Hide/show " + entry[0] + " units.")}
                       content={
                         <>
-                          <p>Tip: holding ctrl key while clicking will hide other unit categories.</p>
-                          <p>To show all units again, hold ctrl while clicking a displayed unit category.</p>
+                          <p>{t("Tip: holding ctrl key while clicking will hide other unit categories.")}</p>
+                          <p>{t("To show all units again, hold ctrl while clicking a displayed unit category.")}</p>
                         </>
                       }
                     />
@@ -508,8 +561,8 @@ export function Header() {
             }}
             tooltip={() => (
               <OlExpandingTooltip
-                title="Hide/Show mission drawings"
-                content="To filter the visibile drawings and change their opacity, use the drawings menu on the left sidebar."
+                title={t("Hide/Show mission drawings")}
+                content={t("To filter the visibile drawings and change their opacity, use the drawings menu on the left sidebar.")}
               />
             )}
           />
@@ -521,8 +574,8 @@ export function Header() {
             }}
             tooltip={() => (
               <OlExpandingTooltip
-                title="Hide/Show mission Navpoints"
-                content="To filter the visibile Navpoints and change their opacity, use the Navpoints section of the Mission Drawings menu on the left sidebar."
+                title={t("Hide/Show mission Navpoints")}
+                content={t("To filter the visibile Navpoints and change their opacity, use the Navpoints section of the Mission Drawings menu on the left sidebar.")}
               />
             )}
           />
@@ -531,28 +584,28 @@ export function Header() {
             checked={mapOptions.showUnitsEngagementRings}
             icon={faTriangleExclamation}
             className={""}
-            tooltip={"Hide/show units engagement rings"}
+            tooltip={t("Hide/show units engagement rings")}
           />
           <OlRoundStateButton
             onClick={() => getApp().getMap().setOption("showUnitsAcquisitionRings", !mapOptions.showUnitsAcquisitionRings)}
             checked={mapOptions.showUnitsAcquisitionRings}
             icon={faWifi}
             className={""}
-            tooltip={"Hide/show units acquisition rings"}
+            tooltip={t("Hide/show units acquisition rings")}
           />
           <OlRoundStateButton
             onClick={() => getApp().getMap().setOption("clusterGroundUnits", !mapOptions.clusterGroundUnits)}
             checked={mapOptions.clusterGroundUnits}
             icon={faObjectGroup}
             className={""}
-            tooltip={"Enable/disable ground unit clustering"}
+            tooltip={t("Enable/disable ground unit clustering")}
           />
         </div>
 
         <OlLabelToggle
           toggled={mapOptions.cameraPluginMode === "map"}
-          leftLabel={"Live"}
-          rightLabel={"Map"}
+          leftLabel={t("Live")}
+          rightLabel={t("Map")}
           onClick={() => {
             getApp()
               .getMap()
@@ -560,8 +613,8 @@ export function Header() {
           }}
           tooltip={() => (
             <OlExpandingTooltip
-              title="Switch between live and map camera"
-              content="When the camera plugin is enabled, you can switch between the live camera view and the map view. These are equivalent to the F9 and F10 views in DCS."
+              title={t("Switch between live and map camera")}
+              content={t("When the camera plugin is enabled, you can switch between the live camera view and the map view. These are equivalent to the F9 and F10 views in DCS.")}
             />
           )}
         />
@@ -573,15 +626,21 @@ export function Header() {
           }}
           tooltip={() => (
             <OlExpandingTooltip
-              title="Activate/deactivate camera plugin"
-              content="The camera plugin allows to tie the position of the map to the position of the camera in DCS. This is useful to check exactly how things look from the players perspective. Check the in-game wiki for more information." //TODO add link to wiki
+              title={t("Activate/deactivate camera plugin")}
+              content={t("The camera plugin allows to tie the position of the map to the position of the camera in DCS. This is useful to check exactly how things look from the players perspective. Check the in-game wiki for more information.")} //TODO add link to wiki
             />
           )}
         />
-        <OlDropdown label={mapSource} className="w-60">
+        <OlDropdown label={mapSource === DCS_ACCURATE ? "DCS Map (PMTiles)" : mapSource} className="w-60">
+          <OlDropdownItem disabled={!localAvailable} onClick={() => getApp().getMap().setLayerName(DCS_LOCAL, true)}>
+            {DCS_LOCAL}
+          </OlDropdownItem>
+          <OlDropdownItem onClick={() => getApp().getMap().setLayerName(DCS_ACCURATE, true)}>
+            DCS Map (PMTiles)
+          </OlDropdownItem>
           {mapSources.map((source) => {
             return (
-              <OlDropdownItem key={source} onClick={() => getApp().getMap().setLayerName(source)}>
+              <OlDropdownItem key={source} onClick={() => getApp().getMap().setLayerName(source, true)}>
                 <div className="truncate">{source}</div>
               </OlDropdownItem>
             );
@@ -591,11 +650,12 @@ export function Header() {
       {!scrolledRight && (
         <FaChevronRight
           className={`
-            absolute right-0 h-full w-6 rounded-lg px-2 py-3.5 text-gray-200
+            absolute ${mapFolder ? "right-14" : "right-0"} h-full w-6 rounded-lg px-2 py-3.5 text-gray-200
             dark:bg-olympus-900
           `}
         />
       )}
+      {mapFolder && <MapDownloads available={localAvailable} />}
     </div>
   );
 }

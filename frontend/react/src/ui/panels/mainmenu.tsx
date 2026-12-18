@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React from "react";
 import { Menu } from "./components/menu";
 import { faArrowRightLong, faCheckCircle, faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
@@ -6,8 +7,9 @@ import { getApp, VERSION } from "../../olympusapp";
 import { ImportExportSubstate, OlympusState } from "../../constants/constants";
 
 export function MainMenu(props: { open: boolean; onClose: () => void; children?: JSX.Element | JSX.Element[] }) {
+  const t = useTranslation();
   return (
-    <Menu title="Main Menu" open={props.open} showBackButton={false} onClose={props.onClose} wikiDisabled={true}>
+    <Menu title={t("Main Menu")} open={props.open} showBackButton={false} onClose={props.onClose} wikiDisabled={true}>
       <div
         className={`
           flex flex-col gap-1 p-5 font-normal text-gray-900
@@ -23,9 +25,9 @@ export function MainMenu(props: { open: boolean; onClose: () => void; children?:
             `}
           >
             <FontAwesomeIcon icon={faCheckCircle} className={`my-auto`} />
-            Olympus Version {VERSION}
+            {t("Olympus Version")} {VERSION}
           </div>
-          <div className="text-sm text-gray-400">You can use the Olympus Manager to update port, passwords or other settings.</div>
+          <div className="text-sm text-gray-400">{t("You can use the Olympus Manager to update port, passwords or other settings.")}</div>
         </div>
 
         <div
@@ -38,7 +40,7 @@ export function MainMenu(props: { open: boolean; onClose: () => void; children?:
           onClick={() => window.open("https://github.com/Pax1601/DCSOlympus")}
         >
           {/*<FontAwesomeIcon icon={faGithub} className="my-auto w-4 text-gray-800 dark:text-gray-500" />*/}
-          View GitHub Repo
+          {t("View GitHub Repo")}
           <FontAwesomeIcon
             icon={faExternalLinkAlt}
             className={`
@@ -67,7 +69,7 @@ export function MainMenu(props: { open: boolean; onClose: () => void; children?:
           onClick={() => window.open("https://github.com/Pax1601/DCSOlympus/wiki")}
         >
           {/*<FontAwesomeIcon icon={faFile} className="my-auto w-4  text-gray-800 dark:text-gray-500" />*/}
-          View User Guide
+          {t("View User Guide")}
           <FontAwesomeIcon
             icon={faExternalLinkAlt}
             className={`
@@ -105,7 +107,7 @@ export function MainMenu(props: { open: boolean; onClose: () => void; children?:
           }}
         >
           {/*<FontAwesomeIcon icon={faFileExport} className="my-auto w-4 text-gray-800 dark:text-gray-500" />*/}
-          Export to file
+          {t("Export to file")}
           <div className={`ml-auto flex items-center`}>
             <FontAwesomeIcon
               icon={faArrowRightLong}
@@ -130,7 +132,7 @@ export function MainMenu(props: { open: boolean; onClose: () => void; children?:
           }}
         >
           {/*<FontAwesomeIcon icon={faFileImport} className="my-auto w-4 text-gray-800 dark:text-gray-500" />*/}
-          Import from file
+          {t("Import from file")}
           <div className={`ml-auto flex items-center`}>
             <FontAwesomeIcon
               icon={faArrowRightLong}
@@ -155,7 +157,7 @@ export function MainMenu(props: { open: boolean; onClose: () => void; children?:
           }}
         >
           {/*<FontAwesomeIcon icon={faFileImport} className="my-auto w-4 text-gray-800 dark:text-gray-500" />*/}
-          Import image overlay
+          {t("Import image overlay")}
           <div className={`ml-auto flex items-center`}>
             <FontAwesomeIcon
               icon={faArrowRightLong}

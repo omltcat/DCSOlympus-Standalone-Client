@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { AppStateChangedEvent, HotgroupsChangedEvent } from "../../events";
 import { OlympusState } from "../../constants/constants";
@@ -6,6 +7,7 @@ import { getApp } from "../../olympusapp";
 import { Unit } from "../../unit/unit";
 
 export function HotGroupBar(props: {}) {
+  const t = useTranslation();
   const [hotgroups, setHotgroups] = useState({} as { [key: number]: Unit[] });
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function HotGroupBar(props: {}) {
               <div className="relative -rotate-45">{hotgroup}</div>
             </div>
 
-            <OlStateButton checked={false} onClick={() => {getApp().getUnitsManager().selectUnitsByHotgroup(parseInt(hotgroup))}} tooltip="Select units of this hotgroup" className={`
+            <OlStateButton checked={false} onClick={() => {getApp().getUnitsManager().selectUnitsByHotgroup(parseInt(hotgroup))}} tooltip={t("Select units of this hotgroup")} className={`
               min-h-12 min-w-12
             `}>
               <span

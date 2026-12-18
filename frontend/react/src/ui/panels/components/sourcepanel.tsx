@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import React, { ForwardedRef, forwardRef, useEffect, useState } from "react";
 import { OlStateButton } from "../../components/olstatebutton";
 import { faHourglass, faPause, faPlay, faRepeat, faStop } from "@fortawesome/free-solid-svg-icons";
@@ -11,6 +12,7 @@ import { TextToSpeechSource } from "../../../audio/texttospeechsource";
 import { FaUpload } from "react-icons/fa";
 
 export const AudioSourcePanel = forwardRef((props: { source: AudioSource; onExpanded: () => void }, ref: ForwardedRef<HTMLDivElement>) => {
+  const t = useTranslation();
   const [meterLevel, setMeterLevel] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [text, setText] = useState("");
@@ -53,7 +55,7 @@ export const AudioSourcePanel = forwardRef((props: { source: AudioSource; onExpa
             {props.source.getName() === "" ? (
               props.source instanceof FileSource ? (
                 <div className="flex w-full content-center justify-between">
-                  <span className={`my-auto text-red-500`}>No file selected</span>
+                  <span className={`my-auto text-red-500`}>{t("No file selected")}</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -141,7 +143,7 @@ export const AudioSourcePanel = forwardRef((props: { source: AudioSource; onExpa
                     else if (props.source instanceof TextToSpeechSource)
                       !props.source.getLoading() && (props.source.getPlaying() ? props.source.pause() : props.source.playText(text));
                   }}
-                  tooltip="Play file / Text to speech"
+                  tooltip={t("Play file / Text to speech")}
                 ></OlStateButton>
                 <OlRangeSlider
                   value={props.source.getDuration() > 0 ? (props.source.getCurrentPosition() / props.source.getDuration()) * 100 : 0}
@@ -157,7 +159,7 @@ export const AudioSourcePanel = forwardRef((props: { source: AudioSource; onExpa
                   onClick={() => {
                     if (props.source instanceof FileSource || props.source instanceof TextToSpeechSource) props.source.setLooping(!props.source.getLooping());
                   }}
-                  tooltip="Loop"
+                  tooltip={t("Loop")}
                 ></OlStateButton>
               </div>
             </div>

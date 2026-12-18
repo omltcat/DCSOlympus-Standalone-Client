@@ -1,0 +1,12 @@
+{
+  "base": "https://dcsweb.ams3.cdn.digitaloceanspaces.com/",
+  "maps": [
+    ["caucasus", "Caucasus", "alt-caucasus.pmtiles"],
+    ["germanycw", "Cold War Germany", "sat-GermanyCW.pmtiles"],
+    ["marianaislands", "Marianas", "alt-marianasislands.pmtiles"],
+    ["nevada", "Nevada", "alt-nttr.pmtiles"],
+    ["normandy", "Normandy", "alt-normandy.pmtiles"],
+    ["persiangulf", "Persian Gulf", "alt-persiangulf.pmtiles"],
+    ["syria", "Syria", "alt-syria.pmtiles"]
+  ]
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { MutableRefObject, useCallback, useEffect, useRef, useState } from "react";
 import { Menu } from "./components/menu";
 import { Unit } from "../../unit/unit";
@@ -69,6 +70,7 @@ import { OlLocation } from "../components/ollocation";
 import { OlStateButton } from "../components/olstatebutton";
 
 export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
+    const t = useTranslation();
     function initializeUnitsData() {
         return {
             desiredAltitude: undefined as undefined | number,
@@ -334,7 +336,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
     return (
         <Menu
             open={props.open}
-            title={selectedUnits.length > 0 ? `Units selected (x${selectedUnits.length})` : `No units selected`}
+            title={selectedUnits.length > 0 ? t("Units selected (x{count})").replace("{count}", String(selectedUnits.length)) : t("No units selected")}
             onClose={props.onClose}
             autohide={true}
             wiki={() => {
@@ -345,36 +347,29 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                           no-scrollbar flex gap-2
                         `}
                     >
-                        <h2 className="mb-4 font-bold">Unit selection tool</h2>
+                        <h2 className="mb-4 font-bold">{t("Unit selection tool")}</h2>
                         <div>
-                            The unit control menu serves two purposes. If no unit is currently selected, it allows you to select units based on their category,
-                            coalition, and control mode. You can also select units based on their specific type by using the search input.
+                            {t("The unit control menu serves two purposes. If no unit is currently selected, it allows you to select units based on their category, coalition, and control mode. You can also select units based on their specific type by using the search input.")}
                         </div>
-                        <h2 className="my-4 font-bold">Unit control tool</h2>
+                        <h2 className="my-4 font-bold">{t("Unit control tool")}</h2>
                         <div>
-                            If units are selected, the menu will display the selected units and allow you to control their altitude, speed, rules of engagement,
-                            and other settings.
+                            {t("If units are selected, the menu will display the selected units and allow you to control their altitude, speed, rules of engagement, and other settings.")}
                         </div>
                         <div>
-                            The available controls depend on what type of unit is selected. Only controls applicable to every selected unit will be displayed,
-                            so make sure to refine your selection.{" "}
+                            {t("The available controls depend on what type of unit is selected. Only controls applicable to every selected unit will be displayed, so make sure to refine your selection.")}{" "}
                         </div>
                         <div>
                             {" "}
-                            You will be able to inspect the current values of the controls, e.g. the desired altitude, rules of engagement and so on. However,
-                            if multiple units are selected, you will only see the values of controls that are set to be the same for each selected unit.
+                            {t("You will be able to inspect the current values of the controls, e.g. the desired altitude, rules of engagement and so on. However, if multiple units are selected, you will only see the values of controls that are set to be the same for each selected unit.")}
                         </div>
                         <div>
                             {" "}
-                            For example, if two airplanes are selected and they both have been instructed to fly at 1000ft, you will see the altitude slider set
-                            at that value. But if one airplane is set to fly at 1000ft and the other at 2000ft, you will see the slider display 'Different
-                            values'.
+                            {t("For example, if two airplanes are selected and they both have been instructed to fly at 1000ft, you will see the altitude slider set at that value. But if one airplane is set to fly at 1000ft and the other at 2000ft, you will see the slider display 'Different values'.")}
                         </div>
-                        <div> If at that point you move the slider, you will instruct both airplanes to fly at the same altitude.</div>
+                        <div> {t("If at that point you move the slider, you will instruct both airplanes to fly at the same altitude.")}</div>
                         <div>
                             {" "}
-                            If a single unit is selected, you will also be able to see additional info on the unit, like its fuel level, position and altitude,
-                            tasking, and available ammunition.{" "}
+                            {t("If a single unit is selected, you will also be able to see additional info on the unit, like its fuel level, position and altitude, tasking, and available ammunition.")}{" "}
                         </div>
                     </div>
                 );
@@ -384,14 +379,13 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                 {/* ============== Selection tool START ============== */}
                 {selectedUnits.length == 0 && (
                     <div className="flex flex-col gap-4 p-4">
-                        <div className="text-lg text-bold text-gray-200">Selection tool</div>
+                        <div className="text-lg text-bold text-gray-200">{t("Selection tool")}</div>
                         <div className="flex content-center gap-4">
                             <div className="my-auto text-gray-400">
                                 <FaQuestionCircle />
                             </div>
                             <div className="text-sm text-gray-400">
-                                The selection tools allows you to select units depending on their category, coalition, and control mode. You can also select
-                                units depending on their specific type by using the search input.
+                                {t("The selection tools allows you to select units depending on their category, coalition, and control mode. You can also select units depending on their specific type by using the search input.")}
                             </div>
                         </div>
                         <div
@@ -407,7 +401,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                           pb-2 text-gray-400
                                         `}
                                     >
-                                        Control mode
+                                        {t("Control mode")}
                                     </div>
 
                                     <div
@@ -416,9 +410,9 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                         `}
                                     >
                                         {Object.entries({
-                                            human: ["Human", olButtonsVisibilityHuman],
-                                            olympus: ["Olympus controlled", olButtonsVisibilityOlympus],
-                                            dcs: ["From DCS mission", olButtonsVisibilityDcs],
+                                            human: [t("Human"), olButtonsVisibilityHuman],
+                                            olympus: [t("Olympus controlled"), olButtonsVisibilityOlympus],
+                                            dcs: [t("From DCS mission"), olButtonsVisibilityDcs],
                                         }).map((entry, idx) => {
                                             return (
                                                 <div
@@ -453,7 +447,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                           pb-2 text-gray-400
                                         `}
                                     >
-                                        Types and coalitions
+                                        {t("Types and coalitions")}
                                     </div>
                                 </>
                             )}
@@ -468,7 +462,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                   text-blue-500
                                                 `}
                                             >
-                                                BLUE
+                                                {t("BLUE")}
                                             </td>
                                             <td
                                                 className={`
@@ -476,7 +470,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                   text-gray-500
                                                 `}
                                             >
-                                                NEUTRAL
+                                                {t("NEUTRAL")}
                                             </td>
                                             <td
                                                 className={`
@@ -484,17 +478,17 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                   text-red-500
                                                 `}
                                             >
-                                                RED
+                                                {t("RED")}
                                             </td>
                                         </tr>
                                     )}
                                     {selectionID === null &&
                                         Object.entries({
-                                            aircraft: [olButtonsVisibilityAircraft, "Aircrafts"],
-                                            helicopter: [olButtonsVisibilityHelicopter, "Helicopters"],
-                                            "groundunit-sam": [olButtonsVisibilityGroundunitSam, "SAMs"],
-                                            groundunit: [olButtonsVisibilityGroundunit, "Ground units"],
-                                            navyunit: [olButtonsVisibilityNavyunit, "Navy units"],
+                                            aircraft: [olButtonsVisibilityAircraft, t("Aircrafts")],
+                                            helicopter: [olButtonsVisibilityHelicopter, t("Helicopters")],
+                                            "groundunit-sam": [olButtonsVisibilityGroundunitSam, t("SAMs")],
+                                            groundunit: [olButtonsVisibilityGroundunit, t("Ground units")],
+                                            navyunit: [olButtonsVisibilityNavyunit, t("Navy units")],
                                         }).map((entry, idx) => {
                                             return (
                                                 <tr key={idx}>
@@ -624,7 +618,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                     </OlDropdownItem>
                                                 );
                                             })}
-                                        {filteredUnits.length == 0 && <span>No results</span>}
+                                        {filteredUnits.length == 0 && <span>{t("No results")}</span>}
                                     </div>
                                 </OlDropdown>
                             </div>
@@ -658,7 +652,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                 });
                             }}
                         >
-                            Select units
+                            {t("Select units")}
                         </button>
                     </div>
                 )}
@@ -690,7 +684,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                 `}
                                 />{" "}
                                 <div className="flex flex-col gap-0.5">
-                                    <div>Click: keep as only selection </div>
+                                    <div>{t("Click: keep as only selection")} </div>
                                     <div>
                                         <kbd
                                             className={`
@@ -706,7 +700,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                             {" "}
                                             ctrl
                                         </kbd>{" "}
-                                        + click: deselect{" "}
+                                        {t("+ click: deselect")}{" "}
                                     </div>
                                     <div>
                                         <kbd
@@ -722,7 +716,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                         >
                                             shift
                                         </kbd>{" "}
-                                        + click: keep only units of coalition
+                                        {t("+ click: keep only units of coalition")}
                                     </div>
                                 </div>{" "}
                             </div>
@@ -833,7 +827,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                           dark:text-white
                                                         `}
                                                     >
-                                                        Altitude
+                                                        {t("Altitude")}
                                                     </span>
                                                     <span
                                                         data-flash={selectedUnitsData.desiredAltitude === undefined}
@@ -845,7 +839,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                     >
                                                         {selectedUnitsData.desiredAltitude !== undefined
                                                             ? Intl.NumberFormat("en-US").format(selectedUnitsData.desiredAltitude) + " FT"
-                                                            : "Different values"}
+                                                            : t("Different values")}
                                                     </span>
                                                 </div>
                                                 <OlLabelToggle
@@ -854,8 +848,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                             ? undefined
                                                             : selectedUnitsData.desiredAltitudeType === "AGL"
                                                     }
-                                                    leftLabel={"ASL"}
-                                                    rightLabel={"AGL"}
+                                                    leftLabel={t("ASL")}
+                                                    rightLabel={t("AGL")}
                                                     onClick={() => {
                                                         getApp()
                                                             .getUnitsManager()
@@ -868,8 +862,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                     }}
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Altitude type"
-                                                            content="Sets wether the unit will hold the selected altitude as Above Ground Level or Above Sea Level"
+                                                            title={t("Altitude type")}
+                                                            content={t("Sets wether the unit will hold the selected altitude as Above Ground Level or Above Sea Level")}
                                                         />
                                                     )}
                                                     tooltipRelativeToParent={true}
@@ -910,7 +904,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                       dark:text-white
                                                     `}
                                                 >
-                                                    Speed
+                                                    {t("Speed")}
                                                 </span>
                                                 <span
                                                     data-flash={selectedUnitsData.desiredSpeed === undefined}
@@ -922,7 +916,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 >
                                                     {selectedUnitsData.desiredSpeed !== undefined
                                                         ? selectedUnitsData.desiredSpeed + " KTS"
-                                                        : "Different values"}
+                                                        : t("Different values")}
                                                 </span>
                                             </div>
                                             {!(everyUnitIsGround || everyUnitIsNavy) && (
@@ -932,8 +926,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                             ? undefined
                                                             : selectedUnitsData.desiredSpeedType === "GS"
                                                     }
-                                                    leftLabel={"CAS"}
-                                                    rightLabel={"GS"}
+                                                    leftLabel={t("CAS", "speed")}
+                                                    rightLabel={t("GS")}
                                                     onClick={() => {
                                                         getApp()
                                                             .getUnitsManager()
@@ -946,8 +940,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                     }}
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Airspeed type"
-                                                            content="Sets wether the unit will hold the selected airspeed as Calibrated Air Speed or Ground Speed"
+                                                            title={t("Airspeed type")}
+                                                            content={t("Sets wether the unit will hold the selected airspeed as Calibrated Air Speed or Ground Speed")}
                                                         />
                                                     )}
                                                     tooltipRelativeToParent={true}
@@ -983,12 +977,12 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                       dark:text-white
                                                     `}
                                                 >
-                                                    Rules of engagement
+                                                    {t("Rules of engagement")}
                                                 </span>
                                                 <OlButtonGroup
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Rules of engagement"
+                                                            title={t("Rules of engagement")}
                                                             content={
                                                                 <div
                                                                     className={`
@@ -997,7 +991,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                       gap-2
                                                                     `}
                                                                 >
-                                                                    <div>Sets the rule of engagement of the unit, in order:</div>
+                                                                    <div>{t("Sets the rule of engagement of the unit, in order:")}</div>
                                                                     <div
                                                                         className={`
                                                                           flex
@@ -1022,7 +1016,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Hold fire: The unit will not shoot in any circumstance
+                                                                            {t("Hold fire: The unit will not shoot in any circumstance")}
                                                                         </div>
                                                                         <div
                                                                             className={`
@@ -1040,7 +1034,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Return fire: The unit will not fire unless fired upon
+                                                                            {t("Return fire: The unit will not fire unless fired upon")}
                                                                         </div>
                                                                         <div
                                                                             className={`
@@ -1059,17 +1053,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                 `}
                                                                             />{" "}
                                                                             <div>
-                                                                                {" "}
-                                                                                Fire on target: The unit will not fire unless fired upon{" "}
-                                                                                <p
-                                                                                    className={`
-                                                                                      inline
-                                                                                      font-bold
-                                                                                    `}
-                                                                                >
-                                                                                    or
-                                                                                </p>{" "}
-                                                                                ordered to do so{" "}
+                                                                                {t("Fire on target: The unit will not fire unless fired upon")}<strong>{t(" or ")}</strong>{t("ordered to do so")}
                                                                             </div>
                                                                         </div>
                                                                         <div
@@ -1088,7 +1072,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Free: The unit will fire at any detected enemy in range
+                                                                            {t("Free: The unit will fire at any detected enemy in range")}
                                                                         </div>
                                                                     </div>
                                                                     <div
@@ -1110,7 +1094,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                             />
                                                                         </div>
                                                                         <div>
-                                                                            Currently, DCS blue and red ground units do not respect{" "}
+                                                                            {t("Currently, DCS blue and red ground units do not respect")}{" "}
                                                                             <FontAwesomeIcon
                                                                                 icon={olButtonsRoeReturn}
                                                                                 className={`
@@ -1118,7 +1102,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            and{" "}
+                                                                            {t("and")}{" "}
                                                                             <FontAwesomeIcon
                                                                                 icon={olButtonsRoeDesignated}
                                                                                 className={`
@@ -1126,8 +1110,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            rules of engagement, so be careful, they may start shooting when you don't want them
-                                                                            to. Use neutral units for finer control.
+                                                                            {t("rules of engagement, so be careful, they may start shooting when you don't want them to. Use neutral units for finer control.")}
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -1169,12 +1152,12 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                   dark:text-white
                                                 `}
                                             >
-                                                Alarm State
+                                                {t("Alarm State")}
                                             </span>
                                             <OlButtonGroup
                                                 tooltip={() => (
                                                     <OlExpandingTooltip
-                                                        title="Alarm State"
+                                                        title={t("Alarm State")}
                                                         content={
                                                             <div
                                                                 className={`
@@ -1182,7 +1165,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                   gap-2
                                                                 `}
                                                             >
-                                                                <div>Sets the alarm state of the unit, in order:</div>
+                                                                <div>{t("Sets the alarm state of the unit, in order:")}</div>
                                                                 <div
                                                                     className={`
                                                                       flex
@@ -1206,8 +1189,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                               text-white
                                                                             `}
                                                                         />{" "}
-                                                                        Green: The unit will not engage with its sensors in any circumstances. The unit will be
-                                                                        able to move.
+                                                                        {t("Green: The unit will not engage with its sensors in any circumstances. The unit will be able to move.")}
                                                                     </div>
                                                                     <div
                                                                         className={`
@@ -1225,7 +1207,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                               text-white
                                                                             `}
                                                                         />{" "}
-                                                                        <div> Auto: The unit will use its sensors to engage based on its ROE.</div>
+                                                                        <div> {t("Auto: The unit will use its sensors to engage based on its ROE.")}</div>
                                                                     </div>
 
                                                                     <div
@@ -1244,8 +1226,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                               text-white
                                                                             `}
                                                                         />{" "}
-                                                                        Red: The unit will be actively searching for target with its sensors. For some units,
-                                                                        this will deploy the radar and make the unit not able to move.
+                                                                        {t("Red: The unit will be actively searching for target with its sensors. For some units, this will deploy the radar and make the unit not able to move.")}
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -1290,12 +1271,12 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                       dark:text-white
                                                     `}
                                                 >
-                                                    Threat reaction
+                                                    {t("Threat reaction")}
                                                 </span>
                                                 <OlButtonGroup
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Reaction to threat"
+                                                            title={t("Reaction to threat")}
                                                             content={
                                                                 <div
                                                                     className={`
@@ -1304,7 +1285,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                       gap-2
                                                                     `}
                                                                 >
-                                                                    <div>Sets the reaction to threat of the unit, in order:</div>
+                                                                    <div>{t("Sets the reaction to threat of the unit, in order:")}</div>
                                                                     <div
                                                                         className={`
                                                                           flex
@@ -1329,7 +1310,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            No reaction: The unit will not react in any circumstance
+                                                                            {t("No reaction: The unit will not react in any circumstance")}
                                                                         </div>
                                                                         <div
                                                                             className={`
@@ -1347,7 +1328,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Passive: The unit will use counter-measures, but will not alter its course
+                                                                            {t("Passive: The unit will use counter-measures, but will not alter its course")}
                                                                         </div>
                                                                         <div
                                                                             className={`
@@ -1365,8 +1346,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Manouevre: The unit will try to evade the threat using manoeuvres, but no
-                                                                            counter-measures
+                                                                            {t("Manouevre: The unit will try to evade the threat using manoeuvres, but no counter-measures")}
                                                                         </div>
                                                                         <div
                                                                             className={`
@@ -1384,8 +1364,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Full evasion: the unit will try to evade the threat both manoeuvering and using
-                                                                            counter-measures
+                                                                            {t("Full evasion: the unit will try to evade the threat both manoeuvering and using counter-measures")}
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -1426,12 +1405,12 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                       dark:text-white
                                                     `}
                                                 >
-                                                    Radar and ECM
+                                                    {t("Radar and ECM")}
                                                 </span>
                                                 <OlButtonGroup
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Radar and ECM"
+                                                            title={t("Radar and ECM")}
                                                             content={
                                                                 <div
                                                                     className={`
@@ -1441,7 +1420,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                     `}
                                                                 >
                                                                     <div>
-                                                                        Sets the units radar and Electronic Counter Measures (jamming) use policy, in order:
+                                                                        {t("Sets the units radar and Electronic Counter Measures (jamming) use policy, in order:")}
                                                                     </div>
                                                                     <div
                                                                         className={`
@@ -1467,7 +1446,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Radio silence: No radar or ECM will be used
+                                                                            {t("Radio silence: No radar or ECM will be used")}
                                                                         </div>
                                                                         <div
                                                                             className={`
@@ -1485,7 +1464,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Defensive: The unit will turn radar and ECM on only when threatened
+                                                                            {t("Defensive: The unit will turn radar and ECM on only when threatened")}
                                                                         </div>
                                                                         <div
                                                                             className={`
@@ -1503,7 +1482,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Attack: The unit will use radar and ECM when engaging other units
+                                                                            {t("Attack: The unit will use radar and ECM when engaging other units")}
                                                                         </div>
                                                                         <div
                                                                             className={`
@@ -1521,7 +1500,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                                   text-white
                                                                                 `}
                                                                             />{" "}
-                                                                            Free: the unit will use the radar and ECM all the time
+                                                                            {t("Free: the unit will use the radar and ECM all the time")}
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -1575,7 +1554,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                   dark:text-white
                                                 `}
                                             >
-                                                Make tanker available
+                                                {t("Make tanker available")}
                                             </span>
                                             <OlToggle
                                                 toggled={selectedUnitsData.isActiveTanker}
@@ -1604,8 +1583,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 }}
                                                 tooltip={() => (
                                                     <OlExpandingTooltip
-                                                        title="Make AAR tanker available"
-                                                        content="This option allows you to make the unit available for refuelling other planes. You can keep moving the unit around while being available as tanker, however this may cause refuelling players to disconnect. If possible, try to avoid issuing commands to the unit while it is refuelling human players. Change the tanker settings to turn the tanker TACAN on or to change the frequency on which it will respond to refuelling requests."
+                                                        title={t("Make AAR tanker available")}
+                                                        content={t("This option allows you to make the unit available for refuelling other planes. You can keep moving the unit around while being available as tanker, however this may cause refuelling players to disconnect. If possible, try to avoid issuing commands to the unit while it is refuelling human players. Change the tanker settings to turn the tanker TACAN on or to change the frequency on which it will respond to refuelling requests.")}
                                                     />
                                                 )}
                                                 tooltipRelativeToParent={true}
@@ -1629,7 +1608,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                   dark:text-white
                                                 `}
                                             >
-                                                Make AWACS available
+                                                {t("Make AWACS available")}
                                             </span>
                                             <OlToggle
                                                 toggled={selectedUnitsData.isActiveAWACS}
@@ -1658,8 +1637,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 }}
                                                 tooltip={() => (
                                                     <OlExpandingTooltip
-                                                        title="Make AWACS available"
-                                                        content="This option allows you to make the unit available for AWACS task. It will provide bogey dopes and picture calls on the assigned frequency, which you can change in the AWACS settings."
+                                                        title={t("Make AWACS available")}
+                                                        content={t("This option allows you to make the unit available for AWACS task. It will provide bogey dopes and picture calls on the assigned frequency, which you can change in the AWACS settings.")}
                                                     />
                                                 )}
                                                 tooltipRelativeToParent={true}
@@ -1692,7 +1671,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 }}
                                             >
                                                 <FaCog className="my-auto" />{" "}
-                                                {selectedUnits[0].isTanker() ? "Configure tanker settings" : "Configure AWACS settings"}
+                                                {selectedUnits[0].isTanker() ? t("Configure tanker settings") : t("Configure AWACS settings")}
                                             </button>
                                         </div>
                                     )}
@@ -1722,7 +1701,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                         setShowAdvancedSettings(true);
                                                     }}
                                                 >
-                                                    <FaCog className="my-auto" /> Configure advanced settings
+                                                    <FaCog className="my-auto" /> {t("Configure advanced settings")}
                                                 </button>
                                             </div>
                                         )}
@@ -1755,7 +1734,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                               dark:text-white
                                                             `}
                                                         >
-                                                            Scenic modes
+                                                            {t("Scenic modes")}
                                                         </span>
                                                         <FaChevronLeft
                                                             data-open={showScenicModes}
@@ -1795,9 +1774,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                     />
                                                                 </div>
                                                                 <div>
-                                                                    Currently, DCS blue and red ground units do not respect their rules of engagement, so be
-                                                                    careful, they may start shooting when you don't want them to. Use neutral units for finer
-                                                                    control, then use the "Operate as" toggle to switch their "side".
+                                                                    {t("Currently, DCS blue and red ground units do not respect their rules of engagement, so be careful, they may start shooting when you don't want them to. Use neutral units for finer control, then use the \"Operate as\" toggle to switch their \"side\".")}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1820,7 +1797,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                   dark:text-white
                                                                 `}
                                                             >
-                                                                Scenic AAA mode
+                                                                {t("Scenic AAA mode")}
                                                             </span>
                                                             <OlToggle
                                                                 toggled={selectedUnitsData.scenicAAA}
@@ -1847,8 +1824,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                 }}
                                                                 tooltip={() => (
                                                                     <OlExpandingTooltip
-                                                                        title="Enable scenic AAA mode"
-                                                                        content="This mode will make the unit fire in the air any time an enemy unit is nearby. This can help Game Masters create a more immersive scenario without increasing its difficulty."
+                                                                        title={t("Enable scenic AAA mode")}
+                                                                        content={t("This mode will make the unit fire in the air any time an enemy unit is nearby. This can help Game Masters create a more immersive scenario without increasing its difficulty.")}
                                                                     />
                                                                 )}
                                                                 tooltipRelativeToParent={true}
@@ -1870,7 +1847,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                   dark:text-white
                                                                 `}
                                                             >
-                                                                Miss on purpose mode
+                                                                {t("Miss on purpose mode")}
                                                             </span>
                                                             <OlToggle
                                                                 toggled={selectedUnitsData.missOnPurpose}
@@ -1897,8 +1874,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                 }}
                                                                 tooltip={() => (
                                                                     <OlExpandingTooltip
-                                                                        title="Enable scenic miss on purpose mode"
-                                                                        content="This mode will make the unit fire in the direction of nearby enemy units, without actively aiming at them. It represents a sort of unguided firing, which can help Game Masters create a more immersive scenario without increasing its difficulty."
+                                                                        title={t("Enable scenic miss on purpose mode")}
+                                                                        content={t("This mode will make the unit fire in the direction of nearby enemy units, without actively aiming at them. It represents a sort of unguided firing, which can help Game Masters create a more immersive scenario without increasing its difficulty.")}
                                                                     />
                                                                 )}
                                                                 tooltipRelativeToParent={true}
@@ -1925,7 +1902,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                       dark:text-white
                                                                     `}
                                                                 >
-                                                                    Shots scatter
+                                                                    {t("Shots scatter")}
                                                                 </span>
                                                                 <OlButtonGroup>
                                                                     {[olButtonsScatter1, olButtonsScatter2, olButtonsScatter3].map((icon, idx) => {
@@ -2007,7 +1984,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                       dark:text-white
                                                                     `}
                                                                 >
-                                                                    Operate as
+                                                                    {t("Operate as")}
                                                                 </span>
                                                                 <OlCoalitionToggle
                                                                     coalition={selectedUnitsData.operateAs as Coalition}
@@ -2023,8 +2000,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                     }}
                                                                     tooltip={() => (
                                                                         <OlExpandingTooltip
-                                                                            title="Unit operate as coalition"
-                                                                            content="This option is only available for neutral units and it allows you to change what coalition the unit will 'operate as' when performing scenic tasks. For example, a 'red' neutral unit tasked to perform miss on purpose will shoot in the direction of blue units. "
+                                                                            title={t("Unit operate as coalition")}
+                                                                            content={t("This option is only available for neutral units and it allows you to change what coalition the unit will 'operate as' when performing scenic tasks. For example, a 'red' neutral unit tasked to perform miss on purpose will shoot in the direction of blue units.")}
                                                                         />
                                                                     )}
                                                                     tooltipRelativeToParent={true}
@@ -2053,7 +2030,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Barrel height:{" "}
+                                                                        {t("Barrel height:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         decimalPlaces={1}
@@ -2093,7 +2070,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Muzzle velocity:{" "}
+                                                                        {t("Muzzle velocity:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         decimalPlaces={0}
@@ -2133,7 +2110,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Aim time:{" "}
+                                                                        {t("Aim time:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         decimalPlaces={2}
@@ -2173,7 +2150,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Shots to fire:{" "}
+                                                                        {t("Shots to fire:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         className={`
@@ -2205,7 +2182,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Shots base interval:{" "}
+                                                                        {t("Shots base interval:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         decimalPlaces={2}
@@ -2245,7 +2222,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Shots base scatter:{" "}
+                                                                        {t("Shots base scatter:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         decimalPlaces={2}
@@ -2270,7 +2247,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        deg
+                                                                        {t("deg")}
                                                                     </div>
                                                                 </div>
                                                                 <div
@@ -2285,7 +2262,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Engagement range:{" "}
+                                                                        {t("Engagement range:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         className={`
@@ -2324,7 +2301,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Targeting range:{" "}
+                                                                        {t("Targeting range:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         className={`
@@ -2363,7 +2340,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Aim method range:{" "}
+                                                                        {t("Aim method range:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         className={`
@@ -2402,7 +2379,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        Acquisition range:{" "}
+                                                                        {t("Acquisition range:")}{" "}
                                                                     </div>
                                                                     <OlNumberInput
                                                                         className={`
@@ -2464,7 +2441,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                                             );
                                                                     }}
                                                                 >
-                                                                    Save
+                                                                    {t("Save")}
                                                                 </button>
                                                             </div>
                                                         )}
@@ -2485,7 +2462,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                           dark:text-white
                                                         `}
                                                     >
-                                                        Follow roads
+                                                        {t("Follow roads")}
                                                     </span>
                                                     <OlToggle
                                                         toggled={selectedUnitsData.followRoads}
@@ -2501,8 +2478,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                         }}
                                                         tooltip={() => (
                                                             <OlExpandingTooltip
-                                                                title="Follow roads when moving"
-                                                                content="If enabled, this option will force the unit to stay on roads when moving to a new location. This can be useful to simulate convoys or to make the unit follow a specific path."
+                                                                title={t("Follow roads when moving")}
+                                                                content={t("If enabled, this option will force the unit to stay on roads when moving to a new location. This can be useful to simulate convoys or to make the unit follow a specific path.")}
                                                             />
                                                         )}
                                                         tooltipRelativeToParent={true}
@@ -2524,7 +2501,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                       dark:text-white
                                                     `}
                                                 >
-                                                    Unit active
+                                                    {t("Unit active")}
                                                 </span>
                                                 <OlToggle
                                                     toggled={selectedUnitsData.onOff}
@@ -2540,8 +2517,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                     }}
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Turn unit off"
-                                                            content="When enabled, this option will turn the unit completely off, making it inactive. This can be useful to control when a unit starts engaging the enemy."
+                                                            title={t("Turn unit off")}
+                                                            content={t("When enabled, this option will turn the unit completely off, making it inactive. This can be useful to control when a unit starts engaging the enemy.")}
                                                         />
                                                     )}
                                                     tooltipRelativeToParent={true}
@@ -2565,7 +2542,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                   dark:text-white
                                                 `}
                                             >
-                                                Loudspeakers
+                                                {t("Loudspeakers")}
                                             </span>
                                             {audioManagerRunning ? (
                                                 <OlToggle
@@ -2596,8 +2573,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                     }}
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Make the unit emit sounds"
-                                                            content="This option allows the unit to emit sounds as if it had loudspeakers. Turn this on to enable the option, then open the audio menu to connect a sound source to the unit. This is useful to simulate 5MC calls on the carrier, or attach sirens to unit. "
+                                                            title={t("Make the unit emit sounds")}
+                                                            content={t("This option allows the unit to emit sounds as if it had loudspeakers. Turn this on to enable the option, then open the audio menu to connect a sound source to the unit. This is useful to simulate 5MC calls on the carrier, or attach sirens to unit.")}
                                                         />
                                                     )}
                                                     tooltipRelativeToParent={true}
@@ -2605,7 +2582,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 />
                                             ) : (
                                                 <div className="text-white">
-                                                    Enable audio with{" "}
+                                                    {t("Enable audio with")}{" "}
                                                     <span
                                                         className={`
                                                           mx-1 mt-[-7px]
@@ -2618,7 +2595,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                     >
                                                         <FaVolumeHigh />
                                                     </span>{" "}
-                                                    first
+                                                    {t("first")}
                                                 </div>
                                             )}
                                         </div>
@@ -2633,8 +2610,8 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                       flex flex-col gap-2 p-4 text-white
                                     `}
                                 >
-                                    <div className="pb-4">Radio settings</div>
-                                    <div className="text-sm text-gray-200">Callsign</div>
+                                    <div className="pb-4">{t("Radio settings")}</div>
+                                    <div className="text-sm text-gray-200">{t("Callsign")}</div>
                                     <div className="flex content-center gap-2">
                                         <OlDropdown
                                             label={
@@ -2781,7 +2758,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                         />
                                     </div>
                                     <div className="flex content-center gap-2">
-                                        <span className="my-auto text-sm">Enable TACAN</span>{" "}
+                                        <span className="my-auto text-sm">{t("Enable TACAN")}</span>{" "}
                                         <OlToggle
                                             toggled={activeRadioSettings ? activeRadioSettings.TACAN.isOn : false}
                                             onClick={() => {
@@ -2791,7 +2768,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                         />
                                     </div>
 
-                                    <div className="text-sm text-gray-200">Radio frequency</div>
+                                    <div className="text-sm text-gray-200">{t("Radio frequency")}</div>
                                     <div className="flex content-center gap-2">
                                         <OlFrequencyInput
                                             value={activeRadioSettings ? activeRadioSettings.radio.frequency : 251000000}
@@ -2837,7 +2814,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 setShowRadioSettings(false);
                                             }}
                                         >
-                                            Save
+                                            {t("Save")}
                                         </button>
                                         <button
                                             className={`
@@ -2857,7 +2834,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 setShowRadioSettings(false);
                                             }}
                                         >
-                                            Cancel
+                                            {t("Cancel")}
                                         </button>
                                     </div>
                                 </div>
@@ -2870,14 +2847,14 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                       flex flex-col gap-2 p-4 text-white
                                     `}
                                 >
-                                    <div className="pb-4">Radio settings</div>
+                                    <div className="pb-4">{t("Radio settings")}</div>
                                     <div
                                         className={`
                                           flex justify-between text-sm
                                           text-gray-200
                                         `}
                                     >
-                                        <span className="my-auto">Prohibit AA</span>
+                                        <span className="my-auto">{t("Prohibit AA")}</span>
                                         <OlToggle
                                             onClick={() => {
                                                 setActiveAdvancedSettings({
@@ -2894,7 +2871,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                           text-gray-200
                                         `}
                                     >
-                                        <span className="my-auto">Prohibit AG</span>
+                                        <span className="my-auto">{t("Prohibit AG")}</span>
                                         <OlToggle
                                             onClick={() => {
                                                 setActiveAdvancedSettings({
@@ -2911,7 +2888,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                           text-gray-200
                                         `}
                                     >
-                                        <span className="my-auto">Prohibit Jettison</span>
+                                        <span className="my-auto">{t("Prohibit Jettison")}</span>
                                         <OlToggle
                                             onClick={() => {
                                                 setActiveAdvancedSettings({
@@ -2928,7 +2905,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                           text-gray-200
                                         `}
                                     >
-                                        <span className="my-auto">Prohibit afterburner</span>
+                                        <span className="my-auto">{t("Prohibit afterburner")}</span>
                                         <OlToggle
                                             onClick={() => {
                                                 setActiveAdvancedSettings({
@@ -2974,7 +2951,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 setShowAdvancedSettings(false);
                                             }}
                                         >
-                                            Save
+                                            {t("Save")}
                                         </button>
                                         <button
                                             className={`
@@ -2994,7 +2971,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                                 setShowAdvancedSettings(false);
                                             }}
                                         >
-                                            Cancel
+                                            {t("Cancel")}
                                         </button>
                                     </div>
                                 </div>

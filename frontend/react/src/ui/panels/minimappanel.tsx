@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useState, useEffect, useContext } from "react";
 import { zeroAppend } from "../../other/utils";
 import { DateAndTime, ServerStatus } from "../../interfaces";
@@ -9,6 +10,7 @@ import { CoordinatesPanel } from "./coordinatespanel";
 import { RadiosSummaryPanel } from "./radiossummarypanel";
 
 export function MiniMapPanel(props: {}) {
+  const t = useTranslation();
   const [serverStatus, setServerStatus] = useState({} as ServerStatus);
   const [mapOptions, setMapOptions] = useState(MAP_OPTIONS_DEFAULTS);
   const [showMissionTime, setShowMissionTime] = useState(false);
@@ -75,12 +77,12 @@ export function MiniMapPanel(props: {}) {
         {!serverStatus.connected ? (
           <div className={`flex animate-pulse items-center gap-2 font-semibold`}>
             <div className={`relative h-4 w-4 rounded-full bg-[#F05252]`}></div>
-            Server disconnected
+            {t("Server disconnected")}
           </div>
         ) : serverStatus.paused ? (
           <div className={`flex animate-pulse items-center gap-2 font-semibold`}>
             <div className={`relative h-4 w-4 rounded-full bg-[#FF9900]`}></div>
-            Server paused
+            {t("Server paused")}
           </div>
         ) : (
           <>
@@ -91,7 +93,7 @@ export function MiniMapPanel(props: {}) {
               </span>
             </div>
             <div className="flex gap-1 font-semibold">
-              Load:
+              {t("Load:")}
               <span style={{ color: loadColor }} className={`font-semibold`}>
                 {serverStatus.load}
               </span>

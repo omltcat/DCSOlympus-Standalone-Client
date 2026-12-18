@@ -1,0 +1,7 @@
+{
+  "server": "tls://dcs.example.org:4513",
+  "localPort": 3200,
+  "defaultRole": "Game master",
+  "password": "",
+  "browser": "default"
+}

@@ -190,6 +190,7 @@ export function OlDropdown(props: {
 export function OlDropdownItem(props: { onClick?: () => void; className?: string; borderColor?: string; children?: string | JSX.Element | JSX.Element[], disabled?: boolean }) {
   return (
     <button
+      disabled={props.disabled}
       onClick={props.onClick ?? (() => {})}
       className={`
         ${props.className ?? ""}

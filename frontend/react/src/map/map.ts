@@ -1,4 +1,5 @@
 import * as L from "leaflet";
+import { accurateLayer, DCS_ACCURATE, DCS_LOCAL, hasLocalMap, hasLocalMaps, satelliteLayer, theatreKey } from "./dcsaccurate";
 import { getApp } from "../olympusapp";
 import { BoxSelect } from "./boxselect";
 import { Airbase } from "../mission/airbase";
@@ -84,6 +85,7 @@ export class Map extends L.Map {
   #theatre: string = "";
   #layer: L.TileLayer | L.LayerGroup | null = null;
   #layerName: string = "";
+  #preferredLayerName = "";
   #mapLayers: any = defaultMapLayers;
   #mapMirrors: any = defaultMapMirrors;
 
@@ -102,6 +104,8 @@ export class Map extends L.Map {
   /* Minimap */
   #miniMap: ClickableMiniMap | null = null;
   #miniMapLayerGroup: L.LayerGroup;
+  #miniMapBase: L.Layer;
+  #miniMapSatellite: L.TileLayer;
   #miniMapPolyline: L.Polyline;
 
   /* Other state controls */
@@ -190,11 +194,12 @@ export class Map extends L.Map {
     };
 
     /* Minimap */
-    var minimapLayer = new L.TileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    this.#miniMapSatellite = new L.TileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       minZoom: 0,
       maxZoom: 13,
     });
-    this.#miniMapLayerGroup = new L.LayerGroup([minimapLayer]);
+    this.#miniMapBase = hasLocalMaps ? L.layerGroup() : this.#miniMapSatellite;
+    this.#miniMapLayerGroup = new L.LayerGroup([this.#miniMapBase]);
     this.#miniMapPolyline = new L.Polyline([], { color: colors.DARK_GRAY });
     this.#miniMapPolyline.addTo(this.#miniMapLayerGroup);
 
@@ -271,7 +276,6 @@ export class Map extends L.Map {
           ...this.#mapMirrors,
           ...mapMirrors,
         };
-        this.setLayerName(Object.keys(mapMirrors)[0]);
       }
 
       /* Set the options, and if at least one mirror is available, select the first */
@@ -518,13 +522,23 @@ export class Map extends L.Map {
       });
   }
 
-  setLayerName(layerName: string) {
+  /**
+   * @param layerName User's preferred map source for online theatres.
+   * @param userSelected Honor an explicit choice in the map dropdown.
+   */
+  setLayerName(layerName: string, userSelected = false) {
+    const theatre = this.#theatre;
+    if (layerName === DCS_LOCAL && !this.hasLocalTerrain()) return;
+    if (layerName !== DCS_LOCAL) this.#preferredLayerName = layerName;
+    // Wait for mission identification before starting any online tiles or mirror requests.
+    if (hasLocalMaps && !theatre) return;
+    if (!userSelected && this.hasLocalTerrain()) layerName = DCS_LOCAL;
     if (this.#layer) this.removeLayer(this.#layer);
 
-    let theatre = getApp().getMissionManager()?.getTheatre();
-
     /* Normal or custom layers are handled here */
-    if (layerName in this.#mapLayers) {
+    if (layerName === DCS_ACCURATE || layerName === DCS_LOCAL) {
+      this.#layer = accurateLayer(theatre, layerName === DCS_LOCAL ? "local" : "online").addTo(this);
+    } else if (layerName in this.#mapLayers) {
       const layerData = this.#mapLayers[layerName];
       if (layerData instanceof Array) {
         let layers = layerData.map((layer: any) => {
@@ -539,14 +553,8 @@ export class Map extends L.Map {
 
       /* Mirrored layers are handled here */
     } else if (Object.keys(this.#mapMirrors).includes(layerName)) {
-      let layers: L.TileLayer[] = [];
-
-      layers.push(
-        new L.TileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-          minZoom: 1,
-          maxZoom: 19,
-        })
-      );
+      const group = L.layerGroup([satelliteLayer()]).addTo(this);
+      this.#layer = group;
 
       /* Load the configuration file */
       const mirror = this.#mapMirrors[layerName as any];
@@ -560,6 +568,7 @@ export class Map extends L.Map {
           }
         })
         .then((res: any) => {
+          if (this.#layer !== group) return;
           // Convert the result keys to lower case to avoid case sensitivity issues
           let key = undefined;
           if ("alt-" + theatre.toLowerCase() in res) key = "alt-" + theatre.toLowerCase();
@@ -567,30 +576,29 @@ export class Map extends L.Map {
 
           if (key) {
             let template = `${mirror}/${key}/{z}/{x}/{y}.png`;
-            layers.push(
-              ...res[key].map((layerConfig: any) => {
-                return new L.TileLayer(template, {
+            res[key].forEach((layerConfig: any) => {
+                group.addLayer(new L.TileLayer(template, {
                   ...layerConfig,
                   crossOrigin: "",
-                });
-              })
-            );
+                }));
+            });
           }
-          this.#layer = new L.LayerGroup(layers);
-          this.#layer?.addTo(this);
         })
-        .catch(() => {
-          this.#layer = new L.LayerGroup(layers);
-          this.#layer?.addTo(this);
-        });
+        .catch((error) => console.warn("Map mirror unavailable", error));
     }
     this.#layerName = layerName;
 
-    MapSourceChangedEvent.dispatch(layerName);
+    MapSourceChangedEvent.dispatch(layerName, this.#preferredLayerName);
   }
 
   getLayerName() {
     return this.#layerName;
+  }
+
+
+  /** @returns Whether the current mission has an installed map archive. */
+  hasLocalTerrain() {
+    return hasLocalMap(this.#theatre);
   }
 
   getLayers() {
@@ -718,7 +726,17 @@ export class Map extends L.Map {
   }
 
   setTheatre(theatre: string) {
+    const key = theatreKey(theatre);
+    theatre = Object.keys(mapBounds).find((name) => theatreKey(name) === key) ?? theatre;
     this.#theatre = theatre;
+    // Detach both old basemaps before recentering so they cannot fetch the new viewport.
+    if (this.#layer) this.removeLayer(this.#layer);
+    this.#layer = null;
+    if (hasLocalMaps) {
+      this.#miniMapLayerGroup.removeLayer(this.#miniMapBase);
+      this.#miniMapBase = hasLocalMap(theatre) ? accurateLayer(theatre, "minimap") : this.#miniMapSatellite;
+      this.#miniMapLayerGroup.addLayer(this.#miniMapBase);
+    }
 
     var bounds = new L.LatLngBounds([-90, -180], [90, 180]);
     if (theatre in mapBounds) {
@@ -728,8 +746,8 @@ export class Map extends L.Map {
     this.setView(bounds.getCenter(), 8);
     this.updateMinimap();
     const boundaries = this.#getMinimapBoundaries();
-    this.#miniMapPolyline.setLatLngs(boundaries[theatre as keyof typeof boundaries]);
-    this.setLayerName(this.#layerName);
+    this.#miniMapPolyline.setLatLngs(boundaries[theatre as keyof typeof boundaries] ?? []);
+    this.setLayerName(this.#preferredLayerName);
   }
 
   updateMinimap() {

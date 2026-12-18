@@ -1,0 +1,50 @@
+Olympus portable client   |   v2.0.5   |   Windows x64
+
+客户端放在独立文件夹。服务器需安装配套 TCP 补丁。编辑 config.json，使用
+tls://域名或IP:端口。双击 StartOlympus.bat，保持控制台
+开启。按 Ctrl+C 停止。修改配置后请重启并刷新浏览器。
+
+Use the complete client folder on the player's PC. In config.json set server
+to the patched Olympus TCP service, for example tls://dcs.example.org:4513.
+Only the local browser uses HTTP. Stock HTTP and HTTPS servers are unsupported.
+
+StartOlympus.bat opens the default browser. Keep its console open.
+If the browser does not open, use the loopback URL printed there.
+Change localPort if 3200 is busy. Stop with Ctrl+C before changing servers.
+Reload the browser after restarting.
+
+defaultRole    Game master (default), Blue commander, Red commander
+password       Optional role password. Leave "" for manual entry.
+browser        default, chrome, chromium, edge, firefox, disabled
+
+The password is stored as plain text in config.json. Keep your personal copy
+private and clear the password before sharing this folder. The browser fills
+the password only for the selected default role. Click Login to connect.
+Use disabled to open the printed local address yourself.
+
+defaultRole 选择默认角色。password 留空则手动输入。填写后会自动填入该角色的
+密码，仍需点击登录。密码以明文保存，分享客户端前请清空。browser 设为 default
+时使用系统默认浏览器，设为 disabled 时请手动打开控制台中显示的本地地址。
+
+请保留随客户端提供的 server-public-key.pem，用于验证服务器身份。
+Keep server-public-key.pem beside config.json. It authenticates the server
+before login. Obtain a replacement only from your server administrator.
+
+Optional terrain packs
+Click the download icon beside the map picker for links and the maps folder path. Download
+the desired .pmtiles files into that folder without changing their names.
+Restart the client and reload the browser. Installed theatres automatically
+use DCS Map (Local) for both maps. DCS Map (PMTiles) streams online imagery.
+Theatres without an installed archive use the usual online sources.
+
+可选地形包
+点击地图选择框右侧的下载图标，查看下载链接及 maps 文件夹路径。将需要的 .pmtiles 文件保存到该目录，
+保留原文件名，重启客户端并刷新浏览器。已安装的地形会自动使用本地主图和小地图，
+覆盖范围外留空。未安装地形包时，使用原有的在线图源。
+
+The UI, Inter font
+and four stock v2.0.5 unit catalogs are local. mods.json and live data come
+from the Olympus server. Edits to the server's stock catalogs are not synced.
+Unit previews use Wikipedia. The client shows its installed version without checking GitHub.
+This release omits built-in SRS audio.
+The separate SRS client is unaffected.

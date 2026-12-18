@@ -1,0 +1,49 @@
+# Olympus client for v2.0.5
+
+The `client` branch contains the bilingual React frontend in `frontend/react`
+and the Windows launcher, shared transport and server patch in `frontend/portable`.
+Build both from the same commit. The build reads the four stock unit catalogs
+from `databases/units` and uses the version in `version.json`.
+
+## First build
+
+Use Windows x64 with PowerShell, Node.js 24 and npm. Run these commands
+from the repository root. Repeat the installs when the lockfiles change.
+
+```powershell
+npm ci --prefix frontend/react
+npm ci --prefix frontend/portable/runtime --ignore-scripts
+```
+
+For an existing deployment, restore the matching `server.key` and `server.crt`
+to `build/Olympus-TCP-Server-v2.0.5/frontend/cert/` from your private backup.
+Keep this backup outside the build directory. Each deployed client trusts
+the public key derived from this pair.
+
+Only for a new deployment, install OpenSSL and create the identity once.
+
+```powershell
+node frontend/portable/prepare-server.mjs --initialize
+```
+
+To preconfigure a player distribution, put the server URL on one line in
+`build/client-deps/player-server.txt`, for example `tls://dcs.example.org:4513`.
+This file stays local. Keep the tracked config template free of credentials.
+
+## Build and run
+
+```powershell
+.\frontend\portable\package.ps1
+```
+
+* `build/Olympus Client` is your local client. Its config and maps survive rebuilds.
+  Edit its `config.json` and run `StartOlympus.bat`.
+* `build/Olympus-Players-v2.0.5/Olympus Client` is the player distribution.
+  The optional `-Zip` switch packages a fresh copy.
+* `build/Olympus-TCP-Server-v2.0.5` is the private server patch.
+  Follow `SERVER.txt` there. It contains the server key and must stay private.
+
+Switch branches in this directory with `git switch release-candidate` and
+`git switch client`. Save edits first. The ignored `build` directory is shared
+across branches, so back up the server identity, personal config and maps
+before cleaning build outputs.

@@ -128,8 +128,12 @@ export class ServerStatusUpdatedEvent {
 
 export class UnitDatabaseLoadedEvent extends BaseOlympusEvent {}
 
+/** Keep display text separate from mission data until the notification is rendered. */
+export type InfoValues = Record<string, string | number | boolean | InfoMessage>;
+export type InfoMessage = { template: string; values: InfoValues };
+
 export class InfoPopupEvent {
-    static on(callback: (messages: string[]) => void, singleShot = false) {
+    static on(callback: (messages: InfoMessage[]) => void, singleShot = false) {
         document.addEventListener(
             this.name,
             (ev: CustomEventInit) => {
@@ -139,7 +143,7 @@ export class InfoPopupEvent {
         );
     }
 
-    static dispatch(messages: string[]) {
+    static dispatch(messages: InfoMessage[]) {
         document.dispatchEvent(new CustomEvent(this.name, { detail: { messages } }));
         if (DEBUG) console.log(`Event ${this.name} dispatched`);
     }
@@ -321,18 +325,19 @@ export class MapOptionsChangedEvent {
 }
 
 export class MapSourceChangedEvent {
-    static on(callback: (source: string) => void, singleShot = false) {
+    static on(callback: (source: string, preferredSource: string) => void, singleShot = false) {
         document.addEventListener(
             this.name,
             (ev: CustomEventInit) => {
-                callback(ev.detail.source);
+                callback(ev.detail.source, ev.detail.preferredSource);
             },
             { once: singleShot }
         );
     }
 
-    static dispatch(source: string) {
-        document.dispatchEvent(new CustomEvent(this.name, { detail: { source } }));
+    /** @param source Active layer. @param preferredSource Layer selected for theatres without a local archive. */
+    static dispatch(source: string, preferredSource = source) {
+        document.dispatchEvent(new CustomEvent(this.name, { detail: { source, preferredSource } }));
         if (DEBUG) console.log(`Event ${this.name} dispatched`);
     }
 }

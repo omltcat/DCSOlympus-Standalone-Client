@@ -1,3 +1,4 @@
+import type { InfoMessage, InfoValues } from "./events";
 /***************** APP *******************/
 var app: OlympusApp;
 
@@ -37,7 +38,7 @@ export class OlympusApp {
   #config: OlympusConfig;
   #state: OlympusState = OlympusState.NOT_INITIALIZED;
   #subState: OlympusSubState = NO_SUBSTATE;
-  #infoMessages: string[] = [];
+  #infoMessages: InfoMessage[] = [];
   #startupWarningsShown: boolean = false;
 
   /* Main leaflet map, extended by custom methods */
@@ -190,7 +191,12 @@ export class OlympusApp {
         }
         ConfigLoadedEvent.dispatch(this.#config as OlympusConfig);
       })
-      .catch((error) => console.error(error));
+      .catch((error) => {
+        console.error(error);
+        if (import.meta.env.MODE === "portable") {
+          window.alert(`无法加载 Olympus 配置，请检查 config.json 和控制台，重启客户端后刷新页面。\nCould not load Olympus configuration. Check config.json and the console, restart the client and reload this page.`);
+        }
+      });
 
     this.#shortcutManager?.addShortcut("idle", {
       label: "Deselect all",
@@ -327,8 +333,12 @@ export class OlympusApp {
     return this.#subState;
   }
 
-  addInfoMessage(message: string) {
-    this.#infoMessages.push(message);
+  /**
+   * @param template English notification with optional named placeholders.
+   * @param values Data captured when the action occurred.
+   */
+  addInfoMessage(template: string, values: InfoValues = {}) {
+    this.#infoMessages.push({ template, values });
     InfoPopupEvent.dispatch(this.#infoMessages);
     setTimeout(() => {
       this.#infoMessages.shift();

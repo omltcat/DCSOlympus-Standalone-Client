@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Unit } from "../../../unit/unit";
 import { DraggableSilhouette } from "./draggablesilhouette";
@@ -11,6 +12,7 @@ export function FormationCanvas(props: {
   unitPositions: { x: number; y: number; z: number }[];
   setUnitPositions: (positions: { x: number; y: number; z: number }[]) => void;
 }) {
+  const t = useTranslation();
   const [dragging, setDragging] = useState(false);
   const [refPosition, setRefPosition] = useState({ x: 0, y: 0 });
   const [dragDelta, setDragDelta] = useState({ x: 0, y: 0 });
@@ -106,7 +108,7 @@ export function FormationCanvas(props: {
               hover:bg-gray-700
             `}
           >
-            <FaExpandArrowsAlt className="my-auto" /> <div> Loose </div>
+            <FaExpandArrowsAlt className="my-auto" /> <div> {t("Loose")} </div>
           </button>
           <button
             type="button"
@@ -130,7 +132,7 @@ export function FormationCanvas(props: {
               hover:bg-gray-700
             `}
           >
-            <FaCompressArrowsAlt className="my-auto" /> <div className="">Tight</div>
+            <FaCompressArrowsAlt className="my-auto" /> <div className="">{t("Tight")}</div>
           </button>
         </div>
 
@@ -160,7 +162,7 @@ export function FormationCanvas(props: {
               hover:bg-gray-700
             `}
           >
-            <FaArrowUp className="my-auto" /> <div> Up </div>
+            <FaArrowUp className="my-auto" /> <div> {t("Up")} </div>
           </button>
           <button
             type="button"
@@ -186,12 +188,12 @@ export function FormationCanvas(props: {
               hover:bg-gray-700
             `}
           >
-            <FaArrowDown className="my-auto" /> <div className="">Down</div>
+            <FaArrowDown className="my-auto" /> <div className="">{t("Down")}</div>
           </button>
         </div>
       </div>
 
-      <div className="flex justify-between"><div className="text-white">Show units vertical offset</div> <OlToggle onClick={() => {setShowVerticalOffset(!showVerticalOffset)}} toggled={showVerticalOffset} /></div>
+      <div className="flex justify-between"><div className="text-white">{t("Show units vertical offset")}</div> <OlToggle onClick={() => {setShowVerticalOffset(!showVerticalOffset)}} toggled={showVerticalOffset} /></div>
 
       <div
         data-dragging={dragging}
@@ -298,7 +300,7 @@ export function FormationCanvas(props: {
 
           <div className="absolute bottom-2 left-2 flex gap-2">
             <FaQuestionCircle className={`text-xl text-gray-400`} />
-            <div className="text-gray-400">Double click to reset view</div>
+            <div className="text-gray-400">{t("Double click to reset view")}</div>
           </div>
 
         <div className="absolute left-0 top-2 m-[-0.75rem] h-0">

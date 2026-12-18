@@ -30,6 +30,12 @@ leaflet-gesture-handling.css
 leaflet.nauticscale.js
 leaflet.css
 package-lock.json
+!frontend/react/package-lock.json
+!frontend/portable/runtime/package-lock.json
+*.pmtiles
+/frontend/portable/**/*.key
+/frontend/portable/**/*.crt
+/frontend/portable/**/*.pem
 
 !frontend/server/bin
 /mock-dcs

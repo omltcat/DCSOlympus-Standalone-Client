@@ -1,3 +1,4 @@
+import { useTranslation } from "./language";
 import React, { useEffect, useState } from "react";
 import "./ui.css";
 
@@ -35,6 +36,7 @@ import { ImageOverlayModal } from "./modals/imageoverlaymodal";
 import { LoadoutWizardModal } from "./modals/loadoutwizardmodal";
 
 export function UI() {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE as OlympusSubState);
   const [serverConnected, setServerConnected] = useState(false as boolean);
@@ -137,17 +139,16 @@ export function UI() {
             `}
           >
             <div className="bouncing-ball">
-              <img src="images/olympus-500x500.png" alt="Olympus Logo" className={`
+              <img src="images/olympus-500x500.png" alt={t("Olympus Logo")} className={`
                 ball-logo
               `} />
             </div>
-            {!connectedOnce && <div>Establishing connection</div>}
-            {connectedOnce && <div>Connection lost</div>}
-            {!connectedOnce && <div className="text-gray-400">Trying to connect to the server, please wait...</div>}
+            {!connectedOnce && <div>{t("Establishing connection")}</div>}
+            {connectedOnce && <div>{t("Connection lost")}</div>}
+            {!connectedOnce && <div className="text-gray-400">{t("Trying to connect to the server, please wait...")}</div>}
             {connectedOnce && (
               <div className="text-gray-400">
-                Try reloading this page. However, this usually means that you internet connection is down, or that the server is offline, paused, or loading a
-                new mission.
+                {t("Try reloading this page. However, this usually means that you internet connection is down, or that the server is offline, paused, or loading a new mission.")}
               </div>
             )}
           </div>
@@ -161,7 +162,7 @@ export function UI() {
             justify-center bg-gray-900 text-white
           `}
         >
-          Loading...
+          {t("Loading...")}
         </div>
       )}
     </div>

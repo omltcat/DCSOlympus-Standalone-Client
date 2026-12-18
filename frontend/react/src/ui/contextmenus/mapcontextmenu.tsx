@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useRef, useState } from "react";
 import { Unit } from "../../unit/unit";
 import { ContextAction } from "../../unit/contextaction";
@@ -18,6 +19,7 @@ import { ContextActionSet } from "../../unit/contextactionset";
 import { getApp } from "../../olympusapp";
 
 export function MapContextMenu(props: {}) {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE as OlympusSubState);
   const [contextActionSet, setcontextActionSet] = useState(null as ContextActionSet | null);
@@ -140,7 +142,7 @@ export function MapContextMenu(props: {}) {
                         }}
                       >
                         <FontAwesomeIcon className="my-auto" icon={contextActionIt.getIcon()} />
-                        <div>{contextActionIt.getLabel()}</div>
+                        <div>{t(contextActionIt.getLabel())}</div>
                       </OlDropdownItem>
                     );
                   })}

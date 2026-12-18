@@ -1,3 +1,4 @@
+import { useTranslation } from "./language";
 import React, { useEffect, useState } from "react";
 import { ServerStatusUpdatedEvent } from "../events";
 import { ServerStatus } from "../interfaces";
@@ -12,6 +13,7 @@ import { Chart, LineElement, LinearScale, Title, CategoryScale, Legend, PointEle
 Chart.register(LineElement, LinearScale, Title, CategoryScale, Legend, PointElement);
 
 export function ServerOverlay() {
+  const t = useTranslation();
   const [serverStatus, setServerStatus] = useState({} as ServerStatus);
   const [loadData, setLoadData] = useState<number[]>([]);
   const [frameRateData, setFrameRateData] = useState<number[]>([]);
@@ -119,27 +121,27 @@ export function ServerOverlay() {
           bg-opacity-10 p-5 shadow-lg animate-slideIn
         `}
       >
-        <h2 className="mb-5 text-4xl font-bold text-white drop-shadow-lg">DCS Olympus Server</h2>
+        <h2 className="mb-5 text-4xl font-bold text-white drop-shadow-lg">{t("DCS Olympus Server")}</h2>
         <div className="flex w-full gap-12">
           <div className="flex w-72 flex-col gap-4 text-lg text-white">
             <div className="flex justify-between">
-              <div className="font-semibold">Connected to DCS:</div>
+              <div className="font-semibold">{t("Connected to DCS:")}</div>
               <div>{serverStatus.connected ? <FaCheck className={`
                 text-2xl text-green-500
               `} /> : <FaXmark className={`text-2xl text-red-500`} />}</div>
             </div>
             <div className="flex justify-between">
-              <div className="font-semibold">Elapsed time:</div>
+              <div className="font-semibold">{t("Elapsed time:")}</div>
               <div>{ETtimeString}</div>
             </div>
             <div className="flex justify-between">
-              <div className="font-semibold">Mission local time:</div>
+              <div className="font-semibold">{t("Mission local time:")}</div>
               <div>{MTtimeString}</div>
             </div>
           </div>
           <div className="flex items-center justify-between gap-5 text-white">
             <div className="flex flex-col items-center">
-              <div className="mb-2 font-semibold">Load</div>
+              <div className="mb-2 font-semibold">{t("Load", "server")}</div>
               <div className="h-24 w-24">
                 <CircularProgressbar
                   value={serverStatus.load}
@@ -154,7 +156,7 @@ export function ServerOverlay() {
               </div>
             </div>
             <div className="flex flex-col items-center">
-              <div className="mb-2 font-semibold">Framerate</div>
+              <div className="mb-2 font-semibold">{t("Framerate")}</div>
               <div className="h-24 w-24">
                 <CircularProgressbar
                   value={serverStatus.frameRate}

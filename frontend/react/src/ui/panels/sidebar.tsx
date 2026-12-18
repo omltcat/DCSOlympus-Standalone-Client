@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { OlStateButton } from "../components/olstatebutton";
 import { faGamepad, faPencil, faEllipsisV, faCog, faQuestionCircle, faPlusSquare, faVolumeHigh, faJ, faCrown, faA, faDatabase } from "@fortawesome/free-solid-svg-icons";
@@ -6,6 +7,7 @@ import { NO_SUBSTATE, OlympusState, OlympusSubState, SpawnSubState } from "../..
 import { AppStateChangedEvent } from "../../events";
 
 export function SideBar() {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE as OlympusSubState);
 
@@ -31,7 +33,7 @@ export function SideBar() {
             }}
             checked={appState === OlympusState.MAIN_MENU}
             icon={faEllipsisV}
-            tooltip="Hide/show main menu"
+            tooltip={t("Hide/show main menu")}
             tooltipPosition="side"
           ></OlStateButton>
           <OlStateButton
@@ -40,7 +42,7 @@ export function SideBar() {
             }}
             checked={appState === OlympusState.SPAWN}
             icon={faPlusSquare}
-            tooltip="Hide/show unit spawn menu"
+            tooltip={t("Hide/show unit spawn menu")}
             tooltipPosition="side"
           ></OlStateButton>
           <OlStateButton
@@ -49,7 +51,7 @@ export function SideBar() {
             }}
             checked={appState === OlympusState.UNIT_CONTROL}
             icon={faGamepad}
-            tooltip="Hide/show selection tool and unit control menu"
+            tooltip={t("Hide/show selection tool and unit control menu")}
             tooltipPosition="side"
           ></OlStateButton>
           <OlStateButton
@@ -58,7 +60,7 @@ export function SideBar() {
             }}
             checked={appState === OlympusState.DRAW}
             icon={faPencil}
-            tooltip="Hide/show drawing menu"
+            tooltip={t("Hide/show drawing menu")}
             tooltipPosition="side"
           ></OlStateButton>
           <OlStateButton
@@ -67,7 +69,7 @@ export function SideBar() {
             }}
             checked={appState === OlympusState.AUDIO}
             icon={faVolumeHigh}
-            tooltip="Hide/show audio menu"
+            tooltip={t("Hide/show audio menu")}
             tooltipPosition="side"
           ></OlStateButton>
           {/*}<OlStateButton
@@ -93,7 +95,7 @@ export function SideBar() {
             }}
             checked={appState === OlympusState.GAME_MASTER}
             icon={faCrown}
-            tooltip="Hide/show Game Master menu"
+            tooltip={t("Hide/show Game Master menu")}
             tooltipPosition="side"
           ></OlStateButton>
         </div>
@@ -104,7 +106,7 @@ export function SideBar() {
             onClick={() => getApp().setState(OlympusState.TRAINING)}
             checked={false}
             icon={faQuestionCircle}
-            tooltip="Open Quick Start Guide"
+            tooltip={t("Open Quick Start Guide")}
             tooltipPosition="side"
           ></OlStateButton>
           <OlStateButton
@@ -113,7 +115,7 @@ export function SideBar() {
             }}
             checked={appState === OlympusState.OPTIONS}
             icon={faCog}
-            tooltip="Hide/show settings menu"
+            tooltip={t("Hide/show settings menu")}
             tooltipPosition="side"
           ></OlStateButton>
         </div>

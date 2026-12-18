@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useRef, useState } from "react";
 import { ContextActionSet } from "../../unit/contextactionset";
 import { OlStateButton } from "../components/olstatebutton";
@@ -24,6 +25,7 @@ import { ShortcutOptions, UnitData } from "../../interfaces";
 import { Unit } from "../../unit/unit";
 
 export function MapToolBar(props: {}) {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.IDLE);
   const [contextActionSet, setcontextActionSet] = useState(null as ContextActionSet | null);
   const [contextAction, setContextAction] = useState(null as ContextAction | null);
@@ -160,7 +162,7 @@ export function MapToolBar(props: {}) {
                   key={"zoomin"}
                   checked={false}
                   icon={faPlus}
-                  tooltip={() => <div>Zoom map in</div>}
+                  tooltip={() => <div>{t("Zoom map in")}</div>}
                   tooltipPosition="side"
                   onClick={() => {
                     getApp().getMap().zoomIn();
@@ -170,7 +172,7 @@ export function MapToolBar(props: {}) {
                   key={"zoomout"}
                   checked={false}
                   icon={faMinus}
-                  tooltip={() => <div>Zoom map out</div>}
+                  tooltip={() => <div>{t("Zoom map out")}</div>}
                   tooltipPosition="side"
                   onClick={() => {
                     getApp().getMap().zoomOut();
@@ -184,7 +186,7 @@ export function MapToolBar(props: {}) {
                     <div>
                       <div className="flex content-center gap-2">
                         {shortcutCombination(shortcuts["toggleSelectionEnabled"]?.getOptions())}
-                        <div className="my-auto">Box selection</div>
+                        <div className="my-auto">{t("Box selection")}</div>
                       </div>
                     </div>
                   )}
@@ -214,7 +216,7 @@ export function MapToolBar(props: {}) {
                     tooltip={() => (
                       <div className="flex content-center gap-2">
                         {shortcutCombination(shortcuts["copyUnits"]?.getOptions())}
-                        <div className="my-auto">Copy selected units</div>
+                        <div className="my-auto">{t("Copy selected units")}</div>
                       </div>
                     )}
                     tooltipPosition="side"
@@ -233,7 +235,7 @@ export function MapToolBar(props: {}) {
                     tooltip={() => (
                       <div className="flex content-center gap-2">
                         {shortcutCombination(shortcuts["pasteUnits"]?.getOptions())}
-                        <div className="my-auto">Paste copied units</div>
+                        <div className="my-auto">{t("Paste copied units")}</div>
                       </div>
                     )}
                     tooltipPosition="side"
@@ -251,7 +253,7 @@ export function MapToolBar(props: {}) {
                   tooltip={() => (
                     <div className="flex content-center gap-2">
                       {shortcutCombination(shortcuts["measure"]?.getOptions())}
-                      <div className="my-auto">Enter measure mode</div>
+                      <div className="my-auto">{t("Enter measure mode")}</div>
                     </div>
                   )}
                   tooltipPosition="side"
@@ -268,7 +270,7 @@ export function MapToolBar(props: {}) {
                   tooltip={() => (
                     <div className="flex content-center gap-2">
                       {shortcutCombination(shortcuts["clearMeasures"]?.getOptions())}
-                      <div className="my-auto">Clear all measures</div>
+                      <div className="my-auto">{t("Clear all measures")}</div>
                     </div>
                   )}
                   tooltipPosition="side"
@@ -293,13 +295,13 @@ export function MapToolBar(props: {}) {
                       >
                         <div className="mb-4 flex h-6 content-center gap-2">
                           {shortcutCombination(contextActionIt.getOptions())}
-                          <div className="my-auto">{contextActionIt.getLabel()}</div>
+                          <div className="my-auto">{t(contextActionIt.getLabel())}</div>
                         </div>
                         <div
                           className={"max-w-[200px] text-wrap"}
                           style={{ animationName: "tooltipFadeInWidth", animationDuration: "1s", animationFillMode: "forwards", width: "1px" }}
                         >
-                          {contextActionIt.getDescription()}
+                          {t(contextActionIt.getDescription())}
                         </div>
                       </div>
                     )}
@@ -342,7 +344,7 @@ export function MapToolBar(props: {}) {
               md:block
             `}
           />
-          <div className={`text-gray-200`}>{contextAction.getDescription()}</div>
+          <div className={`text-gray-200`}>{t(contextAction.getDescription())}</div>
         </div>
       )}
         {*/}

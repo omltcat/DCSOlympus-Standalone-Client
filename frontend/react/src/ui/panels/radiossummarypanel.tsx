@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { AudioSinksChangedEvent } from "../../events";
 import { AudioSink } from "../../audio/audiosink";
@@ -8,6 +9,7 @@ import { UnitSink } from "../../audio/unitsink";
 import { colors } from "../../constants/constants";
 
 export function RadiosSummaryPanel(props: {}) {
+  const t = useTranslation();
   const [audioSinks, setAudioSinks] = useState([] as AudioSink[]);
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export function RadiosSummaryPanel(props: {}) {
                       onMouseUp={() => {
                         radioSink.setPtt(false);
                       }}
-                      tooltip="Click to talk, lights up when receiving"
+                      tooltip={t("Click to talk, lights up when receiving")}
                       buttonColor={radioSink.getReceiving() ? colors.WHITE : undefined}
                       className="min-h-12 min-w-12"
                     >
@@ -64,7 +66,7 @@ export function RadiosSummaryPanel(props: {}) {
                       onMouseUp={() => {
                         unitSink.setPtt(false);
                       }}
-                      tooltip="Click to talk"
+                      tooltip={t("Click to talk")}
                       className="min-h-12 min-w-12"
                     >
                       <span className={`text-gray-200`}>

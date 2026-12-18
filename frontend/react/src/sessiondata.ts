@@ -143,8 +143,8 @@ export class SessionDataManager {
           this.#saveSessionData();
         });
 
-        MapSourceChangedEvent.on((source) => {
-          this.#sessionData.mapSource = { id: source };
+        MapSourceChangedEvent.on((_source, preferredSource) => {
+          this.#sessionData.mapSource = { id: preferredSource };
           this.#saveSessionData();
         });
 

@@ -1,8 +1,10 @@
+import { useTranslation } from "../language";
 import { faMultiply, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { useId, useRef } from "react";
 
 export function OlSearchBar(props: { onChange: (e: string) => void; text: string }) {
+  const t = useTranslation();
   const searchId = useId();
   const inputRef = useRef(null);
 
@@ -20,7 +22,7 @@ export function OlSearchBar(props: { onChange: (e: string) => void; text: string
           dark:text-white
         `}
       >
-        Search
+        {t("Search")}
       </label>
       <div className="relative">
         <div
@@ -45,7 +47,7 @@ export function OlSearchBar(props: { onChange: (e: string) => void; text: string
               dark:focus:ring-blue-500
               focus:border-blue-500 focus:ring-blue-500
             `}
-            placeholder="Search"
+            placeholder={t("Search")}
             value={props.text}
             required
           />

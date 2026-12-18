@@ -67,20 +67,24 @@ export class DataExtractor {
     return ((bitmask >> position) & 1) > 0;
   }
 
+  /**
+   * @param length Fixed field width in bytes, or omit to read the packet's length prefix.
+   * @returns UTF-8 text up to the first zero byte, excluding unused field storage.
+   */
   extractString(length?: number) {
-    if (length === undefined) length = this.extractUInt16();
-    var stringBuffer = this.#buffer.slice(this.#seekPosition, this.#seekPosition + length);
-    var view = new Int8Array(stringBuffer);
-    var stringLength = length;
-    view.every((value: number, idx: number) => {
-      if (value === 0) {
-        stringLength = idx;
-        return false;
-      } else return true;
-    });
-    const value = this.#decoder.decode(stringBuffer);
-    this.#seekPosition += length;
-    return value.substring(0, stringLength).trim();
+    const width = length ?? this.extractUInt16();
+    const field = new Uint8Array(this.#buffer, this.#seekPosition, width);
+    this.#seekPosition += width;
+
+    // The terminator is a byte offset. Decoded Chinese text has fewer characters than bytes.
+    const end = field.indexOf(0);
+    const text = end === -1 ? field : field.subarray(0, end);
+    if (length !== undefined && end === width - 1) {
+      // A full C string may end mid-character. Discard the incomplete sequence with
+      // this one-use decoder so it cannot spill into the next packet field.
+      return new TextDecoder("utf-8").decode(text, { stream: true }).trim();
+    }
+    return this.#decoder.decode(text).trim();
   }
 
   extractChar() {

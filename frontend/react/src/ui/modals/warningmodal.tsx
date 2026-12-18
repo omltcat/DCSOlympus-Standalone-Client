@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Modal } from "./components/modal";
 import { FaExclamationTriangle } from "react-icons/fa";
@@ -9,6 +10,7 @@ import { AppStateChangedEvent, MapOptionsChangedEvent } from "../../events";
 import { OlCheckbox } from "../components/olcheckbox";
 
 export function WarningModal(props: { open: boolean }) {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE);
   const [mapOptions, setMapOptions] = useState(MAP_OPTIONS_DEFAULTS);
@@ -27,11 +29,10 @@ export function WarningModal(props: { open: boolean }) {
       case WarningSubstate.NOT_CHROME:
         warningText = (
           <div className="flex flex-col gap-2 text-gray-400">
-            <span>Non-Google Chrome Browser Detected.</span>
-            <span>It appears you are using a browser other than Google Chrome.</span>
+            <span>{t("Non-Google Chrome Browser Detected.")}</span>
+            <span>{t("It appears you are using a browser other than Google Chrome.")}</span>
             <span>
-              If you encounter any problems, we strongly suggest you use a Chrome based browser. Many features, especially advanced ones such as audio playback
-              and capture, were developed specifically for Chrome based browsers.{" "}
+              {t("If you encounter any problems, we strongly suggest you use a Chrome based browser. Many features, especially advanced ones such as audio playback and capture, were developed specifically for Chrome based browsers.")}{" "}
             </span>
             <div className="mt-5 flex gap-4">
               <OlCheckbox
@@ -40,7 +41,7 @@ export function WarningModal(props: { open: boolean }) {
                   getApp().getMap().setOption("hideChromeWarning", !mapOptions.hideChromeWarning);
                 }}
               />{" "}
-              <span>Don't show this warning again</span>
+              <span>{t("Don't show this warning again")}</span>
             </div>
           </div>
         );
@@ -48,14 +49,14 @@ export function WarningModal(props: { open: boolean }) {
       case WarningSubstate.NOT_SECURE:
         warningText = (
           <div className="flex flex-col gap-2 text-gray-400">
-            <span>Your connection to DCS Olympus is not secure.</span>
-            <span>To protect your personal data some advanced DCS Olympus features like the camera plugin or the audio backend have been disabled.</span>
+            <span>{t("Your connection to DCS Olympus is not secure.")}</span>
+            <span>{t("To protect your personal data some advanced DCS Olympus features like the camera plugin or the audio backend have been disabled.")}</span>
             <span>
-              To solve this issue, DCS Olympus should be served using the <span className={`
+              {t("To solve this issue, DCS Olympus should be served using the")} <span className={`
                 italic
-              `}>https</span> protocol.
+              `}>https</span> {t("protocol.")}
             </span>
-            <span>To do so, we suggest using a dedicated server and a reverse proxy with SSL enabled.</span>
+            <span>{t("To do so, we suggest using a dedicated server and a reverse proxy with SSL enabled.")}</span>
             <div className="mt-5 flex gap-4">
               <OlCheckbox
                 checked={mapOptions.hideSecureWarning}
@@ -63,7 +64,7 @@ export function WarningModal(props: { open: boolean }) {
                   getApp().getMap().setOption("hideSecureWarning", !mapOptions.hideSecureWarning);
                 }}
               />{" "}
-              <span>Don't show this warning again</span>
+              <span>{t("Don't show this warning again")}</span>
             </div>
           </div>
         );
@@ -71,7 +72,7 @@ export function WarningModal(props: { open: boolean }) {
       case WarningSubstate.ERROR_UPLOADING_CONFIG:
         warningText = (
           <div className="flex flex-col gap-2 text-gray-400">
-            <span>An error has occurred uploading the admin configuration.</span>
+            <span>{t("An error has occurred uploading the admin configuration.")}</span>
             <span></span>
           </div>
         );
@@ -85,7 +86,7 @@ export function WarningModal(props: { open: boolean }) {
     <Modal open={props.open} size={"sm"}>
       <div className="flex gap-2 text-xl text-white">
         <FaExclamationTriangle className={`my-auto text-4xl text-yellow-300`} />
-        <div className="my-auto">Warning</div>
+        <div className="my-auto">{t("Warning")}</div>
       </div>
       <div className="text-white">{warningText}</div>
       <div className="ml-auto mt-auto flex">
@@ -100,7 +101,7 @@ export function WarningModal(props: { open: boolean }) {
             hover:bg-blue-800
           `}
         >
-          Continue
+          {t("Continue")}
           <FontAwesomeIcon className={`my-auto`} icon={faArrowRight} />
         </button>
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import React, { ForwardedRef, forwardRef, useEffect, useState } from "react";
 import { OlFrequencyInput } from "../../components/olfrequencyinput";
 import { FaChevronDown, FaChevronUp, FaPerson, FaVolumeHigh, FaXmark } from "react-icons/fa6";
@@ -10,6 +11,7 @@ import { OlRangeSlider } from "../../components/olrangeslider";
 import { zeroAppend } from "../../../other/utils";
 
 export const RadioSinkPanel = forwardRef((props: { radio: RadioSink; shortcutKeys: string[]; onExpanded: () => void }, ref: ForwardedRef<HTMLDivElement>) => {
+  const t = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -99,7 +101,7 @@ export const RadioSinkPanel = forwardRef((props: { radio: RadioSink; shortcutKey
             ></OlRangeSlider>
           </div>
           <div className="flex content-center gap-2 p-2">
-            <div>Left</div>
+            <div>{t("Left")}</div>
             <OlRangeSlider
               value={props.radio.getPan() * 50 + 50}
               onChange={(ev) => {
@@ -107,7 +109,7 @@ export const RadioSinkPanel = forwardRef((props: { radio: RadioSink; shortcutKey
               }}
               className="my-auto"
             ></OlRangeSlider>
-            <div>Right</div>
+            <div>{t("Right")}</div>
           </div>
           <div className="flex flex-row gap-2">
             <OlLabelToggle
@@ -126,7 +128,7 @@ export const RadioSinkPanel = forwardRef((props: { radio: RadioSink; shortcutKey
               onClick={() => {
                 props.radio.setPtt(!props.radio.getPtt());
               }}
-              tooltip="Talk on frequency"
+              tooltip={t("Talk on frequency")}
             ></OlStateButton>
 
             <OlStateButton
@@ -135,7 +137,7 @@ export const RadioSinkPanel = forwardRef((props: { radio: RadioSink; shortcutKey
               onClick={() => {
                 props.radio.setTuned(!props.radio.getTuned());
               }}
-              tooltip="Tune to radio"
+              tooltip={t("Tune to radio")}
             ></OlStateButton>
           </div>
         </>

@@ -136,7 +136,7 @@ export class MissionManager {
       if (data.mission.theatre != this.#theatre) {
         this.#theatre = data.mission.theatre;
         getApp().getMap().setTheatre(this.#theatre);
-        getApp().addInfoMessage("Map set to " + this.#theatre);
+        getApp().addInfoMessage("Map set to {theatre}", { theatre: this.#theatre });
       }
 
       /* Set the date and time data */

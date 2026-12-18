@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useState, useEffect } from "react";
 import { Menu } from "./components/menu";
 import { Coalition } from "../../types/types";
@@ -20,6 +21,7 @@ enum CategoryAccordion {
 }
 
 export function AirbaseMenu(props: { open: boolean; onClose: () => void; children?: JSX.Element | JSX.Element[] }) {
+  const t = useTranslation();
   const [airbase, setAirbase] = useState(null as null | Airbase);
   const [blueprint, setBlueprint] = useState(null as null | UnitBlueprint);
   const [filterString, setFilterString] = useState("");
@@ -75,7 +77,7 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
   filteredBlueprints.sort((a, b) => a.label.localeCompare(b.label));
 
   return (
-    <Menu title={airbase?.getName() ?? "No airbase selected"} open={props.open} onClose={props.onClose} showBackButton={false}
+    <Menu title={airbase?.getName() ?? t("No airbase selected")} open={props.open} onClose={props.onClose} showBackButton={false}
     wiki={() => {
       return (
         <div
@@ -84,18 +86,18 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
             gap-2
           `}
         >
-          <h2 className="mb-4 font-bold">Airbase menu</h2>
+          <h2 className="mb-4 font-bold">{t("Airbase menu")}</h2>
           <div>
-            In the airbase menu, you can see the details of the selected airbase, including its ICAO name, elevation, runways, and TACAN (if present). You can also spawn units at the airbase.
+            {t("In the airbase menu, you can see the details of the selected airbase, including its ICAO name, elevation, runways, and TACAN (if present). You can also spawn units at the airbase.")}
           </div>
           <div>
-            The options available to you will be the same as in a normal spawn menu, but you will be able to only spawn aircraft or helicopters. Airplanes are spawned at available parking spots or on the runway, depending on the selected airbase. Not all aircraft can be spawned, so make sure the airbase is big enough.
+            {t("The options available to you will be the same as in a normal spawn menu, but you will be able to only spawn aircraft or helicopters. Airplanes are spawned at available parking spots or on the runway, depending on the selected airbase. Not all aircraft can be spawned, so make sure the airbase is big enough.")}
           </div>
           <div>
-            You will only be able to spawn units that are of the same coalition as the airbase. If you are playing in commander mode and the airbase does not belong to your coalition, you will not be able to spawn units.
+            {t("You will only be able to spawn units that are of the same coalition as the airbase. If you are playing in commander mode and the airbase does not belong to your coalition, you will not be able to spawn units.")}
           </div>
           <div>
-            The coalition of an airbase depends on what ground units control it. A way to change the coalition of an airbase is to spawn a ground unit of the desired coalition at the airbase. The airbase will then change its coalition to the one of the unit.
+            {t("The coalition of an airbase depends on what ground units control it. A way to change the coalition of an airbase is to spawn a ground unit of the desired coalition at the airbase. The airbase will then change its coalition to the one of the unit.")}
           </div>
         </div>
       );
@@ -117,7 +119,7 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
           `}
         >
           <div className="flex w-full justify-between">
-            <span className="text-gray-400">ICAO name</span>
+            <span className="text-gray-400">{t("ICAO name")}</span>
             <span>{airbase?.getChartData().ICAO !== "" ? airbase?.getChartData().ICAO : "N/A"}</span>
           </div>
           <div className="flex w-full justify-between">
@@ -125,14 +127,14 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
             <span>{airbase?.getChartData().TACAN !== "" ? airbase?.getChartData().TACAN : "None"}</span>
           </div>
           <div className="flex w-full justify-between">
-            <span className="text-gray-400">Elevation</span>
+            <span className="text-gray-400">{t("Elevation")}</span>
             <span>{airbase?.getChartData().elevation !== "" ? airbase?.getChartData().elevation : "N/A"}ft</span>
           </div>
           {
             // TODO I can't remember what tho
           }
           <OlAccordion
-            title={`Runways`}
+            title={t("Runways")}
             className="!p-0 !text-gray-400"
             onClick={() => setRunwaysAccordionOpen(!runwaysAccordionOpen)}
             open={runwaysAccordionOpen}
@@ -184,13 +186,13 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
                   onClick={() => setBlueprint(null)}
                 />
               )}
-              <span className="my-auto">Spawn units at airbase</span>
+              <span className="my-auto">{t("Spawn units at airbase")}</span>
             </div>
             {blueprint === null && (
               <div className="p-5">
                 <OlSearchBar onChange={(value) => setFilterString(value)} text={filterString} />
                 <OlAccordion
-                  title={`Aircraft`}
+                  title={t("Aircraft")}
                   open={openAccordion == CategoryAccordion.AIRCRAFT}
                   onClick={() => {
                     setOpenAccordion(openAccordion === CategoryAccordion.AIRCRAFT ? CategoryAccordion.NONE : CategoryAccordion.AIRCRAFT);
@@ -213,7 +215,7 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
                             selectedRole === role ? setSelectedRole(null) : setSelectedRole(role);
                           }}
                         >
-                          {role}
+                          {t(role, "mission")}
                         </div>
                       );
                     })}
@@ -239,12 +241,12 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
                         );
                       })}
                     {filteredBlueprints.filter((blueprint) => blueprint.category === "aircraft").length === 0 && (
-                      <span className={`text-gray-400`}>No aircraft available</span>
+                      <span className={`text-gray-400`}>{t("No aircraft available")}</span>
                     )}
                   </div>
                 </OlAccordion>
                 <OlAccordion
-                  title={`Helicopters`}
+                  title={t("Helicopters")}
                   open={openAccordion == CategoryAccordion.HELICOPTER}
                   onClick={() => {
                     setOpenAccordion(openAccordion === CategoryAccordion.HELICOPTER ? CategoryAccordion.NONE : CategoryAccordion.HELICOPTER);
@@ -267,7 +269,7 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
                             selectedRole === role ? setSelectedRole(null) : setSelectedRole(role);
                           }}
                         >
-                          {role}
+                          {t(role, "mission")}
                         </div>
                       );
                     })}
@@ -293,7 +295,7 @@ export function AirbaseMenu(props: { open: boolean; onClose: () => void; childre
                         );
                       })}
                     {filteredBlueprints.filter((blueprint) => blueprint.category === "helicopter").length === 0 && (
-                      <span className={`text-gray-400`}>No helicopter available</span>
+                      <span className={`text-gray-400`}>{t("No helicopter available")}</span>
                     )}
                   </div>
                 </OlAccordion>

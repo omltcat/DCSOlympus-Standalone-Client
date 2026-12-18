@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import React, { useEffect, useState } from "react";
 import { FaArrowsRotate, FaTrash, FaXmark } from "react-icons/fa6";
 import { OlSearchBar } from "../../components/olsearchbar";
@@ -11,6 +12,7 @@ export function WeaponsWizard(props: {
     loadoutRole: string;
     setLoadoutRole: (role: string) => void;
 }) {
+    const t = useTranslation();
     const [searchText, setSearchText] = useState("");
     const [selectedPylons, setSelectedPylons] = useState<string[]>([]);
     const [autofillPylons, setAutofillPylons] = useState(false);
@@ -111,7 +113,7 @@ export function WeaponsWizard(props: {
             <div className="flex flex-col gap-6 text-white" onMouseEnter={() => setHoveredWeapon("")}>
                 <div className="flex flex-col gap-2">
                     <div className="flex justify-between">
-                        <div className="my-auto font-semibold">Loadout Name</div>
+                        <div className="my-auto font-semibold">{t("Loadout Name")}</div>
                         <input
                             type="text"
                             value={props.loadoutName}
@@ -123,7 +125,7 @@ export function WeaponsWizard(props: {
                         />
                     </div>
                     <div className="flex justify-between">
-                        <div className="my-auto font-semibold">Loadout Role</div>
+                        <div className="my-auto font-semibold">{t("Loadout Role")}</div>
                         <input
                             type="text"
                             value={props.loadoutRole}
@@ -135,7 +137,7 @@ export function WeaponsWizard(props: {
                         />
                     </div>
                 </div>
-                <span className="text-gray-400">Select weapons for each pylon</span>
+                <span className="text-gray-400">{t("Select weapons for each pylon")}</span>
                 <div className="flex flex-col gap-2">
                     <div className="mx-auto flex flex-col gap-2">
                         {/* Draw an airplane seen from the front using only gray lines */}
@@ -284,7 +286,7 @@ export function WeaponsWizard(props: {
                                             setSelectedPylons([]);
                                         }}
                                     >
-                                        <FaArrowsRotate className="inline" /> Reset selection
+                                        <FaArrowsRotate className="inline" /> {t("Reset selection")}
                                     </button>
 
                                     {
@@ -310,7 +312,7 @@ export function WeaponsWizard(props: {
                                                       inline text-red-500
                                                     `}
                                                 />{" "}
-                                                Remove
+                                                {t("Remove")}
                                             </button>
                                         )
                                     }
@@ -328,7 +330,7 @@ export function WeaponsWizard(props: {
                                         props.setSelectedWeapons({});
                                     }}
                                 >
-                                    <FaTrash className="inline text-red-500" /> Delete all
+                                    <FaTrash className="inline text-red-500" /> {t("Delete all")}
                                 </button>
                             )}
                         </div>
@@ -336,7 +338,7 @@ export function WeaponsWizard(props: {
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                    <span className="ml-2 text-sm">Autofill compatible pylons with weapon</span>
+                    <span className="ml-2 text-sm">{t("Autofill compatible pylons with weapon")}</span>
                     <OlToggle
                         toggled={autofillPylons}
                         onClick={() => {
@@ -346,7 +348,7 @@ export function WeaponsWizard(props: {
                 </div>
                 {autofillPylons && (
                     <div className="flex items-center justify-between gap-2">
-                        <span className="ml-2 text-sm">Only fill empty pylons</span>
+                        <span className="ml-2 text-sm">{t("Only fill empty pylons")}</span>
                         <OlToggle
                             toggled={fillEmptyOnly}
                             onClick={() => {
@@ -370,7 +372,7 @@ export function WeaponsWizard(props: {
                       p-2 text-sm text-gray-400
                     `}
                         >
-                            No pylons selected
+                            {t("No pylons selected")}
                         </div>
                     )}
                     {availableWeapons.length === 0 && selectedPylons.length !== 0 && !autofillPylons && (
@@ -379,7 +381,7 @@ export function WeaponsWizard(props: {
                       p-2 text-sm text-gray-400
                     `}
                         >
-                            No weapons compatible with all selected pylons
+                            {t("No weapons compatible with all selected pylons")}
                         </div>
                     )}
                     {availableWeapons.length === 0 && selectedPylons.length === 0 && autofillPylons && (
@@ -388,7 +390,7 @@ export function WeaponsWizard(props: {
                       p-2 text-sm text-gray-400
                     `}
                         >
-                            No empty pylons available
+                            {t("No empty pylons available")}
                         </div>
                     )}
 

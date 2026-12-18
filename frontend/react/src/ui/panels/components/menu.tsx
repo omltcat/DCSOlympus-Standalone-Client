@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import { faArrowLeft, faCircleQuestion, faClose, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ export function Menu(props: {
   wiki?: () => JSX.Element | JSX.Element[];
   wikiDisabled?: boolean;
 }) {
+  const t = useTranslation();
   const [hide, setHide] = useState(true);
   const [wiki, setWiki] = useState(false);
 
@@ -129,7 +131,7 @@ export function Menu(props: {
               sm:data-[wiki='true']:min-h-full sm:data-[wiki='true']:min-w-[50%]
             `}
           >
-            {props.wiki ? props.wiki() : <div className={`p-4 text-gray-200`}>Work in progress</div>}
+            {props.wiki ? props.wiki() : <div className={`p-4 text-gray-200`}>{t("Work in progress")}</div>}
           </div>
           <div
             data-wiki={wiki}

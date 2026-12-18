@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --port=8080",
     "build-release": "vite build",
+    "build-web": "node build-web.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {
@@ -46,6 +47,7 @@
     "leaflet-path-drag": "^1.9.5",
     "magvar": "^1.1.5",
     "opus-decoder": "^0.7.6",
+    "pmtiles": "4.3.0",
     "postcss": "^8.4.38",
     "prettier": "^3.3.2",
     "react": "^18.2.0",

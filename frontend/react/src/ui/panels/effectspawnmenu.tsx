@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useCallback, useEffect, useState } from "react";
 import { OlDropdown, OlDropdownItem } from "../components/oldropdown";
 import { getApp } from "../../olympusapp";
@@ -10,6 +11,7 @@ import { AppStateChangedEvent } from "../../events";
 import { FaQuestionCircle } from "react-icons/fa";
 
 export function EffectSpawnMenu(props: { visible: boolean; compact: boolean; effect: string | null; latlng?: LatLng | null; onBack?: () => void }) {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE as OlympusSubState);
   const [explosionType, setExplosionType] = useState("High explosive");
@@ -69,9 +71,9 @@ export function EffectSpawnMenu(props: { visible: boolean; compact: boolean; eff
                       `}
                     />
                   )}
-                  <span className="my-auto text-white">Explosion type</span>
+                  <span className="my-auto text-white">{t("Explosion type")}</span>
                 </div>
-                <OlDropdown label={explosionType} className="w-full">
+                <OlDropdown label={t(explosionType)} className="w-full">
                   {["High explosive", "Napalm", "White phosphorous", "Fire"].map((optionExplosionType) => {
                     return (
                       <OlDropdownItem
@@ -80,7 +82,7 @@ export function EffectSpawnMenu(props: { visible: boolean; compact: boolean; eff
                           setExplosionType(optionExplosionType);
                         }}
                       >
-                        {optionExplosionType}
+                        {t(optionExplosionType)}
                       </OlDropdownItem>
                     );
                   })}
@@ -91,12 +93,11 @@ export function EffectSpawnMenu(props: { visible: boolean; compact: boolean; eff
                       <FaQuestionCircle />
                     </div>
                     <div className="text-sm text-gray-400">
-                      Click on the map to generate an explosion effect. The type of explosion will be the one selected above. The possible explosion effects
-                      are:
-                      <li>High explosive: a normal explosion, like the one from a conventional bomb;</li>
-                      <li>Napalm: an explosion with a longer lasting fire effect;</li>
-                      <li>White phosphorous: an explosion with multiple white flares ejecting from the blast;</li>
-                      <li>Fire: a long lasting static fire.</li>
+                      {t("Click on the map to generate an explosion effect. The type of explosion will be the one selected above. The possible explosion effects are:")}
+                      <li>{t("High explosive: a normal explosion, like the one from a conventional bomb;")}</li>
+                      <li>{t("Napalm: an explosion with a longer lasting fire effect;")}</li>
+                      <li>{t("White phosphorous: an explosion with multiple white flares ejecting from the blast;")}</li>
+                      <li>{t("Fire: a long lasting static fire.")}</li>
                     </div>
                   </div>
                 )}
@@ -116,7 +117,7 @@ export function EffectSpawnMenu(props: { visible: boolean; compact: boolean; eff
                       `}
                     />
                   )}
-                  <span className="my-auto text-white">Smoke color</span>
+                  <span className="my-auto text-white">{t("Smoke color")}</span>
                 </div>
                 <div className="flex w-full gap-2">
                   {[colors.WHITE, colors.BLUE, colors.RED, colors.GREEN, colors.ORANGE].map((optionSmokeColor) => {
@@ -140,7 +141,7 @@ export function EffectSpawnMenu(props: { visible: boolean; compact: boolean; eff
                   </div>
                   {!props.compact && (
                     <div className="text-sm text-gray-400">
-                      Click on the map to generate a colored smoke effect. The color of the smoke will be the one selected above.
+                      {t("Click on the map to generate a colored smoke effect. The color of the smoke will be the one selected above.")}
                     </div>
                   )}
                 </div>
@@ -179,7 +180,7 @@ export function EffectSpawnMenu(props: { visible: boolean; compact: boolean; eff
                   getApp().setState(OlympusState.IDLE);
                 }}
               >
-                Spawn
+                {t("Spawn", "effect")}
               </button>
             )}
           </div>

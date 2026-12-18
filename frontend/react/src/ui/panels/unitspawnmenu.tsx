@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { OlUnitSummary } from "../components/olunitsummary";
 import { OlCoalitionToggle } from "../components/olcoalitiontoggle";
@@ -41,6 +42,7 @@ export function UnitSpawnMenu(props: {
     coalition?: Coalition;
     onBack?: () => void;
 }) {
+    const t = useTranslation();
     /* Compute the min and max values depending on the unit type */
     const minNumber = 1;
     const maxNumber = groupUnitCount[props.blueprint?.category ?? "aircraft"];
@@ -300,7 +302,7 @@ export function UnitSpawnMenu(props: {
                                               text-white
                                             `}
                                         >
-                                            Quick access:
+                                            {t("Quick access:")}
                                         </div>
                                         <OlStringInput
                                             onChange={(e) => {
@@ -318,8 +320,8 @@ export function UnitSpawnMenu(props: {
                                             }}
                                             tooltip={() => (
                                                 <OlExpandingTooltip
-                                                    title="Add this spawn to quick access"
-                                                    content="Enter a name and click on the button to later be able to quickly respawn a unit with the same configuration."
+                                                    title={t("Add this spawn to quick access")}
+                                                    content={t("Enter a name and click on the button to later be able to quickly respawn a unit with the same configuration.")}
                                                 />
                                             )}
                                             checked={key in props.starredSpawns}
@@ -349,7 +351,7 @@ export function UnitSpawnMenu(props: {
                                                                   dark:text-gray-400
                                                                 `}
                                                             >
-                                                                Altitude
+                                                                {t("Altitude")}
                                                             </span>
                                                             <span
                                                                 className={`
@@ -360,13 +362,13 @@ export function UnitSpawnMenu(props: {
                                                         </div>
                                                         <OlLabelToggle
                                                             toggled={spawnAltitudeType}
-                                                            leftLabel={"AGL"}
-                                                            rightLabel={"ASL"}
+                                                            leftLabel={t("AGL")}
+                                                            rightLabel={t("ASL")}
                                                             onClick={() => setSpawnAltitudeType(!spawnAltitudeType)}
                                                             tooltip={() => (
                                                                 <OlExpandingTooltip
-                                                                    title="Select altitude type"
-                                                                    content="If AGL is selected, the aircraft will be spawned at the selected altitude above the ground. If ASL is selected, the aircraft will be spawned at the selected altitude above sea level."
+                                                                    title={t("Select altitude type")}
+                                                                    content={t("If AGL is selected, the aircraft will be spawned at the selected altitude above the ground. If ASL is selected, the aircraft will be spawned at the selected altitude above sea level.")}
                                                                 />
                                                             )}
                                                             tooltipRelativeToParent={true}
@@ -393,15 +395,15 @@ export function UnitSpawnMenu(props: {
                                                       dark:text-gray-400
                                                     `}
                                                 >
-                                                    Role
+                                                    {t("Role", "deployment")}
                                                 </span>
                                                 <OlDropdown
-                                                    label={spawnRole}
+                                                    label={t(spawnRole, "mission")}
                                                     className="w-64"
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Role of the spawned unit"
-                                                            content="This selection has no effect on what the spawned unit will actually perform, and you will have total control on it. However, it is used to filter what loadouts are available."
+                                                            title={t("Role of the spawned unit")}
+                                                            content={t("This selection has no effect on what the spawned unit will actually perform, and you will have total control on it. However, it is used to filter what loadouts are available.")}
                                                         />
                                                     )}
                                                     tooltipRelativeToParent={true}
@@ -417,7 +419,7 @@ export function UnitSpawnMenu(props: {
                                                                 `}
                                                                 key={role}
                                                             >
-                                                                {role}
+                                                                {t(role, "mission")}
                                                             </OlDropdownItem>
                                                         );
                                                     })}
@@ -435,15 +437,15 @@ export function UnitSpawnMenu(props: {
                                                       dark:text-gray-400
                                                     `}
                                                 >
-                                                    Loadout
+                                                    {t("Loadout")}
                                                 </span>
                                                 <OlDropdown
-                                                    label={spawnLoadout ? spawnLoadout.name : "Default"}
+                                                    label={spawnLoadout ? spawnLoadout.name : t("Default")}
                                                     className={`w-full`}
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Unit loadout"
-                                                            content="Selects the loadout of the spawned unit. Depending on the selection, the unit will be equipped with different weapons and equipment."
+                                                            title={t("Unit loadout")}
+                                                            content={t("Selects the loadout of the spawned unit. Depending on the selection, the unit will be equipped with different weapons and equipment.")}
                                                         />
                                                     )}
                                                     tooltipRelativeToParent={true}
@@ -501,7 +503,7 @@ export function UnitSpawnMenu(props: {
                                                     }}
                                                 >
                                                     <FaMagic className="my-auto" />
-                                                    Loadout wizard
+                                                    {t("Loadout wizard")}
                                                 </button>
                                             </div>
                                         </>
@@ -513,7 +515,7 @@ export function UnitSpawnMenu(props: {
                                             );
                                         }}
                                         open={openAccordion === OpenAccordion.ADVANCED_OPTIONS}
-                                        title="Advanced options"
+                                        title={t("Advanced options")}
                                     >
                                         <div className="flex flex-col gap-2">
                                             <div
@@ -528,17 +530,17 @@ export function UnitSpawnMenu(props: {
                                                       dark:text-gray-400
                                                     `}
                                                 >
-                                                    Livery
+                                                    {t("Livery")}
                                                 </span>
                                                 <OlDropdown
                                                     label={
-                                                        props.blueprint?.liveries ? (props.blueprint?.liveries[spawnLiveryID]?.name ?? "Default") : "No livery"
+                                                        props.blueprint?.liveries ? (props.blueprint?.liveries[spawnLiveryID]?.name ?? t("Default")) : t("No livery")
                                                     }
                                                     className={`w-64`}
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Unit livery"
-                                                            content="Selects the livery of the spawned unit. This is a purely cosmetic option."
+                                                            title={t("Unit livery")}
+                                                            content={t("Selects the livery of the spawned unit. This is a purely cosmetic option.")}
                                                         />
                                                     )}
                                                     tooltipRelativeToParent={true}
@@ -630,15 +632,15 @@ export function UnitSpawnMenu(props: {
                                                       dark:text-gray-400
                                                     `}
                                                 >
-                                                    Skill
+                                                    {t("Skill")}
                                                 </span>
                                                 <OlDropdown
-                                                    label={spawnSkill}
+                                                    label={t(spawnSkill)}
                                                     className={`w-64`}
                                                     tooltip={() => (
                                                         <OlExpandingTooltip
-                                                            title="Unit skill"
-                                                            content="Selects the skill of the spawned unit. Depending on the selection, the unit will be more precise and effective at its mission. Usually a lower level is selected to generate a more forgiving mission."
+                                                            title={t("Unit skill")}
+                                                            content={t("Selects the skill of the spawned unit. Depending on the selection, the unit will be more precise and effective at its mission. Usually a lower level is selected to generate a more forgiving mission.")}
                                                         />
                                                     )}
                                                     tooltipRelativeToParent={true}
@@ -671,7 +673,7 @@ export function UnitSpawnMenu(props: {
                                                                           my-auto
                                                                         `}
                                                                     >
-                                                                        {skill}
+                                                                        {t(skill)}
                                                                     </div>
                                                                 </span>
                                                             </OlDropdownItem>
@@ -690,7 +692,7 @@ export function UnitSpawnMenu(props: {
                                                   my-auto flex flex-col gap-2
                                                 `}
                                             >
-                                                <span>Spawn heading</span>
+                                                <span>{t("Spawn heading")}</span>
                                                 <div
                                                     className={`
                                                       flex gap-1 text-sm
@@ -707,7 +709,7 @@ export function UnitSpawnMenu(props: {
                           my-auto
                         `}
                                                     >
-                                                        Drag to change
+                                                        {t("Drag to change")}
                                                     </div>
                                                 </div>
                                             </div>
@@ -728,8 +730,8 @@ export function UnitSpawnMenu(props: {
                                                 value={compassAngle}
                                                 tooltip={() => (
                                                     <OlExpandingTooltip
-                                                        title="Spawn heading"
-                                                        content="This controls the direction the unit will face when spanwned. This is important for units that take longer to change direction, like ships. Air units and helicopters will enter a orbit with its major axis aligned with the spawn heading. Drag the compass to change the heading."
+                                                        title={t("Spawn heading")}
+                                                        content={t("This controls the direction the unit will face when spanwned. This is important for units that take longer to change direction, like ships. Air units and helicopters will enter a orbit with its major axis aligned with the spawn heading. Drag the compass to change the heading.")}
                                                     />
                                                 )}
                                                 tooltipRelativeToParent={true}
@@ -768,7 +770,7 @@ export function UnitSpawnMenu(props: {
                                         setOpenAccordion(openAccordion === OpenAccordion.UNIT_SUMMARY ? OpenAccordion.NONE : OpenAccordion.UNIT_SUMMARY);
                                     }}
                                     open={openAccordion === OpenAccordion.UNIT_SUMMARY}
-                                    title="Unit summary"
+                                    title={t("Unit summary")}
                                 >
                                     {props.blueprint ? <OlUnitSummary blueprint={props.blueprint} coalition={spawnCoalition} /> : <span></span>}
                                 </OlAccordion>
@@ -778,7 +780,7 @@ export function UnitSpawnMenu(props: {
                                             setShowLoadout(!showLoadout);
                                         }}
                                         open={showLoadout}
-                                        title="Loadout"
+                                        title={t("Loadout")}
                                     >
                                         <LoadoutViewer spawnLoadout={spawnLoadout} />
                                     </OlAccordion>
@@ -825,7 +827,7 @@ export function UnitSpawnMenu(props: {
                                             getApp().setState(OlympusState.IDLE);
                                         }}
                                     >
-                                        Spawn
+                                        {t("Spawn")}
                                     </button>
                                 )}
                             </div>
@@ -849,7 +851,7 @@ export function UnitSpawnMenu(props: {
                                       justify-between gap-2
                                     `}
                                 >
-                                    <div className="my-auto text-white">Quick access: </div>
+                                    <div className="my-auto text-white">{t("Quick access:")} </div>
                                     <OlStringInput
                                         onChange={(e) => {
                                             setQuickAccessName(e.target.value);
@@ -866,8 +868,8 @@ export function UnitSpawnMenu(props: {
                                         }}
                                         tooltip={() => (
                                             <OlExpandingTooltip
-                                                title="Add this spawn to quick access"
-                                                content="Enter a name and click on the button to later be able to quickly respawn a unit with the same configuration."
+                                                title={t("Add this spawn to quick access")}
+                                                content={t("Enter a name and click on the button to later be able to quickly respawn a unit with the same configuration.")}
                                             />
                                         )}
                                         tooltipRelativeToParent={true}
@@ -888,7 +890,7 @@ export function UnitSpawnMenu(props: {
                                                   my-auto mr-2 text-white
                                                 `}
                                             >
-                                                Coalition:
+                                                {t("Coalition:")}
                                             </div>
                                             <OlCoalitionToggle
                                                 coalition={spawnCoalition}
@@ -899,15 +901,15 @@ export function UnitSpawnMenu(props: {
                                                 }}
                                                 tooltip={() => (
                                                     <OlExpandingTooltip
-                                                        title="Unit coalition"
-                                                        content="Toggle between blue, neutral and red coalitions. Neutral coalition must be used to employ scenic functions like miss on purpose."
+                                                        title={t("Unit coalition")}
+                                                        content={t("Toggle between blue, neutral and red coalitions. Neutral coalition must be used to employ scenic functions like miss on purpose.")}
                                                     />
                                                 )}
                                                 tooltipRelativeToParent={true}
                                             />
                                         </>
                                     )}
-                                    <div className="my-auto ml-auto text-white">Units: </div>
+                                    <div className="my-auto ml-auto text-white">{t("Units:")} </div>
                                     <OlNumberInput
                                         className={"ml-2"}
                                         value={spawnNumber}
@@ -925,8 +927,8 @@ export function UnitSpawnMenu(props: {
                                         }}
                                         tooltip={() => (
                                             <OlExpandingTooltip
-                                                title="Select number of units"
-                                                content="This is how many units of this type will be spawned. If more than one unit is spawned, a DCS group will be created: this means that the units will be spawned in a formation, and you will not be able to control them singularly. The entire group will act as a single entity."
+                                                title={t("Select number of units")}
+                                                content={t("This is how many units of this type will be spawned. If more than one unit is spawned, a DCS group will be created: this means that the units will be spawned in a formation, and you will not be able to control them singularly. The entire group will act as a single entity.")}
                                             />
                                         )}
                                         tooltipRelativeToParent={true}
@@ -956,7 +958,7 @@ export function UnitSpawnMenu(props: {
                                                               dark:text-gray-400
                                                             `}
                                                         >
-                                                            Altitude
+                                                            {t("Altitude")}
                                                         </span>
                                                         <span
                                                             className={`
@@ -967,13 +969,13 @@ export function UnitSpawnMenu(props: {
                                                     </div>
                                                     <OlLabelToggle
                                                         toggled={spawnAltitudeType}
-                                                        leftLabel={"AGL"}
-                                                        rightLabel={"ASL"}
+                                                        leftLabel={t("AGL")}
+                                                        rightLabel={t("ASL")}
                                                         onClick={() => setSpawnAltitudeType(!spawnAltitudeType)}
                                                         tooltip={() => (
                                                             <OlExpandingTooltip
-                                                                title="Select altitude type"
-                                                                content="If AGL is selected, the aircraft will be spawned at the selected altitude above the ground. If ASL is selected, the aircraft will be spawned at the selected altitude above sea level."
+                                                                title={t("Select altitude type")}
+                                                                content={t("If AGL is selected, the aircraft will be spawned at the selected altitude above the ground. If ASL is selected, the aircraft will be spawned at the selected altitude above sea level.")}
                                                             />
                                                         )}
                                                         tooltipRelativeToParent={true}
@@ -1000,15 +1002,15 @@ export function UnitSpawnMenu(props: {
                                                   dark:text-gray-400
                                                 `}
                                             >
-                                                Role
+                                                {t("Role", "deployment")}
                                             </span>
                                             <OlDropdown
-                                                label={spawnRole}
+                                                label={t(spawnRole, "mission")}
                                                 className="w-64"
                                                 tooltip={() => (
                                                     <OlExpandingTooltip
-                                                        title="Role of the spawned unit"
-                                                        content="This selection has no effect on what the spawned unit will actually perform, and you will have total control on it. However, it is used to filter what loadouts are available."
+                                                        title={t("Role of the spawned unit")}
+                                                        content={t("This selection has no effect on what the spawned unit will actually perform, and you will have total control on it. However, it is used to filter what loadouts are available.")}
                                                     />
                                                 )}
                                                 tooltipRelativeToParent={true}
@@ -1022,7 +1024,7 @@ export function UnitSpawnMenu(props: {
                                                             }}
                                                             className={`w-full`}
                                                         >
-                                                            {role}
+                                                            {t(role, "mission")}
                                                         </OlDropdownItem>
                                                     );
                                                 })}
@@ -1041,15 +1043,15 @@ export function UnitSpawnMenu(props: {
                                           dark:text-gray-400
                                         `}
                                     >
-                                        Livery
+                                        {t("Livery")}
                                     </span>
                                     <OlDropdown
-                                        label={props.blueprint?.liveries ? (props.blueprint?.liveries[spawnLiveryID]?.name ?? "Default") : "No livery"}
+                                        label={props.blueprint?.liveries ? (props.blueprint?.liveries[spawnLiveryID]?.name ?? t("Default")) : t("No livery")}
                                         className={`w-64`}
                                         tooltip={() => (
                                             <OlExpandingTooltip
-                                                title="Unit livery"
-                                                content="Selects the livery of the spawned unit. This is a purely cosmetic option."
+                                                title={t("Unit livery")}
+                                                content={t("Selects the livery of the spawned unit. This is a purely cosmetic option.")}
                                             />
                                         )}
                                         tooltipRelativeToParent={true}
@@ -1135,15 +1137,15 @@ export function UnitSpawnMenu(props: {
                                           dark:text-gray-400
                                         `}
                                     >
-                                        Skill
+                                        {t("Skill")}
                                     </span>
                                     <OlDropdown
-                                        label={spawnSkill}
+                                        label={t(spawnSkill)}
                                         className={`w-64`}
                                         tooltip={() => (
                                             <OlExpandingTooltip
-                                                title="Unit skill"
-                                                content="Selects the skill of the spawned unit. Depending on the selection, the unit will be more precise and effective at its mission. Usually a lower level is selected to generate a more forgiving mission."
+                                                title={t("Unit skill")}
+                                                content={t("Selects the skill of the spawned unit. Depending on the selection, the unit will be more precise and effective at its mission. Usually a lower level is selected to generate a more forgiving mission.")}
                                             />
                                         )}
                                         tooltipRelativeToParent={true}
@@ -1166,7 +1168,7 @@ export function UnitSpawnMenu(props: {
                                                           w-max-full flex gap-2
                                                         `}
                                                     >
-                                                        <div className="my-auto">{skill}</div>
+                                                        <div className="my-auto">{t(skill)}</div>
                                                     </span>
                                                 </OlDropdownItem>
                                             );
@@ -1185,15 +1187,15 @@ export function UnitSpawnMenu(props: {
                                           dark:text-gray-400
                                         `}
                                     >
-                                        Loadout
+                                        {t("Loadout")}
                                     </span>
                                     <OlDropdown
-                                        label={spawnLoadout ? spawnLoadout.name : "Default"}
+                                        label={spawnLoadout ? spawnLoadout.name : t("Default")}
                                         className={`w-full`}
                                         tooltip={() => (
                                             <OlExpandingTooltip
-                                                title="Unit loadout"
-                                                content="Selects the loadout of the spawned unit. Depending on the selection, the unit will be equipped with different weapons and equipment."
+                                                title={t("Unit loadout")}
+                                                content={t("Selects the loadout of the spawned unit. Depending on the selection, the unit will be equipped with different weapons and equipment.")}
                                             />
                                         )}
                                         tooltipRelativeToParent={true}
@@ -1239,12 +1241,12 @@ export function UnitSpawnMenu(props: {
                                         }}
                                     >
                                         <FaMagic className="my-auto" />
-                                        Loadout wizard
+                                        {t("Loadout wizard")}
                                     </button>
                                 </div>
                                 <div className="my-5 flex justify-between">
                                     <div className="my-auto flex flex-col gap-2">
-                                        <span className="text-white">Spawn heading</span>
+                                        <span className="text-white">{t("Spawn heading")}</span>
                                         <div
                                             className={`
                                               flex gap-1 text-sm text-gray-400
@@ -1255,7 +1257,7 @@ export function UnitSpawnMenu(props: {
                                               my-auto
                                             `}
                                             />{" "}
-                                            <div className={`my-auto`}>Drag to change</div>
+                                            <div className={`my-auto`}>{t("Drag to change")}</div>
                                         </div>
                                     </div>
 
@@ -1275,8 +1277,8 @@ export function UnitSpawnMenu(props: {
                                         value={compassAngle}
                                         tooltip={() => (
                                             <OlExpandingTooltip
-                                                title="Spawn heading"
-                                                content="This controls the direction the unit will face when spanwned. This is important for units that take longer to change direction, like ships. Air units and helicopters will enter a orbit with its major axis aligned with the spawn heading. Drag the compass to change the heading."
+                                                title={t("Spawn heading")}
+                                                content={t("This controls the direction the unit will face when spanwned. This is important for units that take longer to change direction, like ships. Air units and helicopters will enter a orbit with its major axis aligned with the spawn heading. Drag the compass to change the heading.")}
                                             />
                                         )}
                                         tooltipRelativeToParent={true}
@@ -1308,7 +1310,7 @@ export function UnitSpawnMenu(props: {
                                         ></img>
                                     </div>
                                 </div>
-                                <div className="text-gray-200">Loadout</div>
+                                <div className="text-gray-200">{t("Loadout")}</div>
                                 {spawnLoadout && <LoadoutViewer spawnLoadout={spawnLoadout} />}
                             </div>
 
@@ -1338,7 +1340,7 @@ export function UnitSpawnMenu(props: {
                                         }
                                     }}
                                 >
-                                    Spawn
+                                    {t("Spawn")}
                                 </button>
                             )}
                         </div>

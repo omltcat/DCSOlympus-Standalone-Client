@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Menu } from "./components/menu";
 import { OlDropdown, OlDropdownItem } from "../components/oldropdown";
@@ -6,6 +7,7 @@ import { getApp } from "../../olympusapp";
 import { UnitExplosionRequestEvent } from "../../events";
 
 export function UnitExplosionMenu(props: { open: boolean; onClose: () => void; children?: JSX.Element | JSX.Element[] }) {
+  const t = useTranslation();
   const [units, setUnits] = useState(null as null | Unit[])
   const [explosionType, setExplosionType] = useState("High explosive");
 
@@ -14,11 +16,11 @@ export function UnitExplosionMenu(props: { open: boolean; onClose: () => void; c
   }, [])
 
   return (
-    <Menu title="Unit explosion menu" open={props.open} showBackButton={false} onClose={props.onClose} wikiDisabled={true}>
+    <Menu title={t("Unit explosion menu")} open={props.open} showBackButton={false} onClose={props.onClose} wikiDisabled={true}>
       <div className="flex h-full flex-col gap-4 p-4">
-        <span className="text-white">Explosion type</span>
+        <span className="text-white">{t("Explosion type")}</span>
 
-        <OlDropdown label={explosionType} className="w-full">
+        <OlDropdown label={t(explosionType)} className="w-full">
           {["High explosive", "Napalm", "White phosphorous", "Fire"].map((optionExplosionType) => {
             return (
               <OlDropdownItem
@@ -27,7 +29,7 @@ export function UnitExplosionMenu(props: { open: boolean; onClose: () => void; c
                   setExplosionType(optionExplosionType);
                 }}
               >
-                {optionExplosionType}
+                {t(optionExplosionType)}
               </OlDropdownItem>
             );
           })}
@@ -53,7 +55,7 @@ export function UnitExplosionMenu(props: { open: boolean; onClose: () => void; c
               hover:bg-blue-800
             `}
           >
-            Apply
+            {t("Apply")}
           </button>
         )}
       </div>

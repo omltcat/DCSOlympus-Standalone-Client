@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useCallback, useEffect, useState } from "react";
 import { Modal } from "./components/modal";
 
@@ -12,6 +13,7 @@ import { OlDropdown } from "../components/oldropdown";
 import { OlCheckbox } from "../components/olcheckbox";
 
 export function AdminModal(props: { open: boolean }) {
+  const t = useTranslation();
   const [configs, setConfigs] = useState({} as { groups: { [key: string]: string[] }; users: { [key: string]: { password: string; roles: string[] } } });
   const [newUserName, setNewUserName] = useState("");
   const [newGroupName, setNewGroupName] = useState("");
@@ -76,7 +78,7 @@ export function AdminModal(props: { open: boolean }) {
 
   return (
     <Modal open={props.open} size={"full"}>
-      <h2 className="text-2xl font-bold text-gray-200">User admin panel</h2>
+      <h2 className="text-2xl font-bold text-gray-200">{t("User admin panel")}</h2>
       <div
         className={`
           flex w-full flex-col gap-4 p-4
@@ -91,7 +93,7 @@ export function AdminModal(props: { open: boolean }) {
             lg:w-[40%]
           `}
         >
-          <div className="text-white">Groups:</div>
+          <div className="text-white">{t("Groups:")}</div>
           <div
             className={`
               flex h-[calc(100vh-450px)] flex-col gap-1 overflow-auto p-2
@@ -110,7 +112,7 @@ export function AdminModal(props: { open: boolean }) {
                   >
                     <div className="my-auto">{group}</div>
                     <OlDropdown
-                      label="Enabled roles"
+                      label={t("Enabled roles")}
                       className={`my-auto ml-auto min-w-48`}
                       disableAutoClose={true}
                     >
@@ -128,7 +130,7 @@ export function AdminModal(props: { open: boolean }) {
                                 setConfigs({ ...configs });
                               }}
                             ></OlCheckbox>
-                            {role}
+                            {t(role)}
                           </div>
                         );
                       })}
@@ -151,7 +153,7 @@ export function AdminModal(props: { open: boolean }) {
               <div
                 className={`text-gray-400`}
               >
-                No groups defined
+                {t("No groups defined")}
               </div>
             )}
           </div>
@@ -170,7 +172,7 @@ export function AdminModal(props: { open: boolean }) {
                 dark:focus:ring-blue-500
                 focus:border-blue-500 focus:ring-blue-500
               `}
-              placeholder="New group name"
+              placeholder={t("New group name")}
               value={newGroupName}
               required
             />
@@ -198,7 +200,7 @@ export function AdminModal(props: { open: boolean }) {
             lg:w-[58%]
           `}
         >
-          <div className="text-white">Users:</div>
+          <div className="text-white">{t("Users:")}</div>
           <div
             className={`
               flex h-[calc(100vh-450px)] flex-col gap-1 overflow-auto p-2
@@ -223,7 +225,7 @@ export function AdminModal(props: { open: boolean }) {
                       <div className="my-auto">{user}</div>
 
                       <OlDropdown
-                        label="Enabled roles"
+                        label={t("Enabled roles")}
                         className={`my-auto ml-auto min-w-48`}
                         disableAutoClose={true}
                       >
@@ -241,7 +243,7 @@ export function AdminModal(props: { open: boolean }) {
                                   setConfigs({ ...configs });
                                 }}
                               ></OlCheckbox>
-                              {role}
+                              {t(role)}
                             </div>
                           );
                         })}
@@ -266,7 +268,7 @@ export function AdminModal(props: { open: boolean }) {
                           focus:border-blue-500 focus:ring-blue-500
                           lg:max-w-92
                         `}
-                        placeholder="Change password"
+                        placeholder={t("Change password")}
                         required
                       />
                       <div
@@ -289,7 +291,7 @@ export function AdminModal(props: { open: boolean }) {
               <div
                 className={`text-gray-400`}
               >
-                No users defined
+                {t("No users defined")}
               </div>
             )}
           </div>
@@ -308,7 +310,7 @@ export function AdminModal(props: { open: boolean }) {
                 dark:focus:ring-blue-500
                 focus:border-blue-500 focus:ring-blue-500
               `}
-              placeholder="New user name"
+              placeholder={t("New user name")}
               value={newUserName}
               required
             />
@@ -337,7 +339,7 @@ export function AdminModal(props: { open: boolean }) {
         `}
       >
         <div className="my-auto flex gap-4 text-sm text-gray-400">
-          <div className="my-auto">Reset all user preferences, use with caution</div>
+          <div className="my-auto">{t("Reset all user preferences, use with caution")}</div>
           <div>
             <button
               type="button"
@@ -352,7 +354,7 @@ export function AdminModal(props: { open: boolean }) {
                 hover:bg-red-800
               `}
             >
-              Reset profiles
+              {t("Reset profiles")}
               <FaTrash />
             </button>
           </div>
@@ -372,7 +374,7 @@ export function AdminModal(props: { open: boolean }) {
             hover:bg-blue-800
           `}
         >
-          Apply changes
+          {t("Apply changes")}
           <FontAwesomeIcon className={`my-auto`} icon={faArrowRight} />
         </button>
       </div>

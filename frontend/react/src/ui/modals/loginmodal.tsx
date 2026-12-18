@@ -1,3 +1,4 @@
+import { LanguagePicker, useTranslation } from "../language";
 import React, { useCallback, useEffect, useState } from "react";
 import { Modal } from "./components/modal";
 import { Card } from "./components/card";
@@ -10,7 +11,10 @@ import { LoginSubState, NO_SUBSTATE, OlympusState } from "../../constants/consta
 import { OlDropdown, OlDropdownItem } from "../components/oldropdown";
 import { AppStateChangedEvent, EnabledCommandModesChangedEvent, WrongCredentialsEvent } from "../../events";
 
+const defaultRole = document.querySelector<HTMLMetaElement>('meta[name="olympus-role"]')?.content ?? "Game master";
+
 export function LoginModal(props: { open: boolean }) {
+  const t = useTranslation();
   const [subState, setSubState] = useState(NO_SUBSTATE);
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -31,9 +35,25 @@ export function LoginModal(props: { open: boolean }) {
   }, []);
 
   const updateUsername = useCallback(() => {
-    loginByRole ? setUsername("Game master") : setUsername("");
+    loginByRole ? setUsername(defaultRole) : setUsername("");
   }, [loginByRole]);
   useEffect(updateUsername, [loginByRole]);
+
+  // Never carry a saved password over to another role or overwrite a manual entry.
+  useEffect(() => {
+    if (import.meta.env.MODE !== "portable") return;
+    setPassword("");
+    if (!loginByRole || username !== defaultRole) return;
+    const request = new AbortController();
+    fetch("/client/password", {
+      method: "POST", headers: { "X-Olympus-Prefill": "1" }, signal: request.signal,
+    }).then(response => response.ok ? response.json() : "")
+      .then(saved => {
+        if (!request.signal.aborted && typeof saved === "string") setPassword(current => current || saved);
+      })
+      .catch(() => { /* Manual login remains available if the local service is unavailable. */ });
+    return () => request.abort();
+  }, [username, loginByRole]);
 
   const usernameCallback = useCallback(() => getApp()?.getServerManager().setUsername(username), [username]);
   useEffect(usernameCallback, [username]);
@@ -126,10 +146,11 @@ export function LoginModal(props: { open: boolean }) {
                     `}
                   >
                     <FontAwesomeIcon icon={faCheckCircle} className={`my-auto`} />
-                    Version {VERSION}
+                    {t("Version")} {VERSION}
                   </div>
                 </div>
               </div>
+              <LanguagePicker labelClassName="text-white" />
               {!loginError ? (
                 <>
                   {subState === LoginSubState.CREDENTIALS && (
@@ -167,7 +188,7 @@ export function LoginModal(props: { open: boolean }) {
                             }
                           `}
                         >
-                          Login by role
+                          {t("Login by role")}
                         </div>
                         <div
                           className={`
@@ -181,7 +202,7 @@ export function LoginModal(props: { open: boolean }) {
                             }
                           `}
                         >
-                          Login by name
+                          {t("Login by name")}
                         </div>
                       </div>
 
@@ -194,29 +215,29 @@ export function LoginModal(props: { open: boolean }) {
                                 dark:text-white
                               `}
                             >
-                              Role
+                              {t("Role")}
                             </label>
-                            <OlDropdown label={username} className={`w-full`}>
+                            <OlDropdown label={t(username)} className={`w-full`}>
                               <OlDropdownItem
                                 onClick={() => {
                                   setUsername("Game master");
                                 }}
                               >
-                                Game master
+                                {t("Game master")}
                               </OlDropdownItem>
                               <OlDropdownItem
                                 onClick={() => {
                                   setUsername("Blue commander");
                                 }}
                               >
-                                Blue commander
+                                {t("Blue commander")}
                               </OlDropdownItem>
                               <OlDropdownItem
                                 onClick={() => {
                                   setUsername("Red commander");
                                 }}
                               >
-                                Red commander
+                                {t("Red commander")}
                               </OlDropdownItem>
                             </OlDropdown>
                           </>
@@ -228,7 +249,7 @@ export function LoginModal(props: { open: boolean }) {
                                 dark:text-white
                               `}
                             >
-                              Username
+                              {t("Username")}
                             </label>
                             <input
                               type="text"
@@ -243,7 +264,7 @@ export function LoginModal(props: { open: boolean }) {
                                 dark:focus:ring-blue-500
                                 focus:border-blue-500 focus:ring-blue-500
                               `}
-                              placeholder="Enter username"
+                              placeholder={t("Enter username")}
                               value={username}
                               required
                             />
@@ -255,10 +276,11 @@ export function LoginModal(props: { open: boolean }) {
                             dark:text-white
                           `}
                         >
-                          Password
+                          {t("Password")}
                         </label>
                         <input
                           type="password"
+                          value={password}
                           onChange={(ev) => setPassword(ev.currentTarget.value)}
                           className={`
                             block w-full rounded-lg border border-gray-300
@@ -268,7 +290,7 @@ export function LoginModal(props: { open: boolean }) {
                             dark:focus:border-blue-500 dark:focus:ring-blue-500
                             focus:border-blue-500 focus:ring-blue-500
                           `}
-                          placeholder="Enter password"
+                          placeholder={t("Enter password")}
                           required
                         />
                       </div>
@@ -287,7 +309,7 @@ export function LoginModal(props: { open: boolean }) {
                             hover:bg-blue-800
                           `}
                         >
-                          Login
+                          {t("Login")}
                           <FontAwesomeIcon className={`my-auto`} icon={faArrowRight} />
                         </button>
                         {/*
@@ -307,13 +329,13 @@ export function LoginModal(props: { open: boolean }) {
                             dark:text-white
                           `}
                         >
-                          Choose your role
+                          {t("Choose your role")}
                         </label>
-                        <OlDropdown label={activeCommandMode ?? ""} className={`
+                        <OlDropdown label={t(activeCommandMode ?? "")} className={`
                           w-48
                         `}>
                           {commandModes?.map((commandMode) => {
-                            return <OlDropdownItem onClick={() => setActiveCommandMode(commandMode)}>{commandMode}</OlDropdownItem>;
+                            return <OlDropdownItem onClick={() => setActiveCommandMode(commandMode)}>{t(commandMode)}</OlDropdownItem>;
                           })}
                         </OlDropdown>
                       </div>
@@ -331,7 +353,7 @@ export function LoginModal(props: { open: boolean }) {
                             hover:bg-blue-800
                           `}
                         >
-                          Continue
+                          {t("Continue")}
                           <FontAwesomeIcon className={`my-auto`} icon={faArrowRight} />
                         </button>
                       </div>
@@ -341,8 +363,8 @@ export function LoginModal(props: { open: boolean }) {
               ) : (
                 <>
                   <ErrorCallout
-                    title="Server could not be reached or username/password is incorrect"
-                    description="The Olympus Server at this address could not be reached or the password is incorrect. Check your username and password. If correct, check the address is correct, restart the Olympus server or reinstall Olympus. Ensure the ports set are not already used."
+                    title={t("Server could not be reached or username/password is incorrect")}
+                    description={t("The Olympus Server at this address could not be reached or the password is incorrect. Check your username and password. If correct, check the address is correct, restart the Olympus server or reinstall Olympus. Ensure the ports set are not already used.")}
                   ></ErrorCallout>
                   <div className="flex gap-4">
                     <button
@@ -361,10 +383,10 @@ export function LoginModal(props: { open: boolean }) {
                       `}
                     >
                       <FontAwesomeIcon className={`my-auto`} icon={faArrowLeft} />
-                      Back
+                      {t("Back")}
                     </button>
                     <div className={`my-auto text-sm font-medium text-gray-200`}>
-                      Still having issues? See our{" "}
+                      {t("Still having issues? See our")}{" "}
                       <a
                         href=""
                         className={`
@@ -372,7 +394,7 @@ export function LoginModal(props: { open: boolean }) {
                           hover:no-underline
                         `}
                       >
-                        troubleshooting guide here
+                        {t("troubleshooting guide here")}
                       </a>
                       .
                     </div>
@@ -426,7 +448,7 @@ export function LoginModal(props: { open: boolean }) {
               mt-2 flex content-center items-center gap-2 font-bold
             `}
             >
-              Olympus v2 trailer
+              {t("Olympus v2 trailer")}
               <FontAwesomeIcon className={`my-auto text-xs text-gray-400`} icon={faExternalLink} />
             </div>
             <div
@@ -435,7 +457,7 @@ export function LoginModal(props: { open: boolean }) {
                 dark:text-gray-400
               `}
             >
-              Check out our official video tutorial on how to get started with Olympus - so you can immediately start controlling the battlefield.
+              {t("Check out our official video tutorial on how to get started with Olympus - so you can immediately start controlling the battlefield.")}
             </div>
           </Card>
           <Card className="flex" onClick={() => window.open("https://github.com/Pax1601/DCSOlympus/wiki", "_blank")}>
@@ -451,7 +473,7 @@ export function LoginModal(props: { open: boolean }) {
               mt-2 flex content-center items-center gap-2 font-bold
             `}
             >
-              Wiki Guide
+              {t("Wiki Guide")}
               <FontAwesomeIcon className={`my-auto text-xs text-gray-400`} icon={faExternalLink} />
             </div>
             <div
@@ -460,7 +482,7 @@ export function LoginModal(props: { open: boolean }) {
                 dark:text-gray-400
               `}
             >
-              Find out more about Olympus through our online wiki guide.
+              {t("Find out more about Olympus through our online wiki guide.")}
             </div>
           </Card>
         </div>

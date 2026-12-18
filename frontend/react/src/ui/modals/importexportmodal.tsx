@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Modal } from "./components/modal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -19,6 +20,7 @@ import { Unit } from "../../unit/unit";
 import { MissionData, UnitData } from "../../interfaces";
 
 export function ImportExportModal(props: { open: boolean }) {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE);
   const [units, setUnits] = useState([] as Unit[]);
@@ -104,11 +106,11 @@ export function ImportExportModal(props: { open: boolean }) {
             dark:text-white
           `}
         >
-          {appSubState === ImportExportSubstate.EXPORT ? "Export to file" : "Import from file"}
+            {appSubState === ImportExportSubstate.EXPORT ? t("Export to file") : t("Import from file")}
         </span>
 
         <span className="text-gray-400">
-          {appSubState === ImportExportSubstate.EXPORT ? <>Select what units you want to export to file using the toggles below</> : <></>}
+          {appSubState === ImportExportSubstate.EXPORT ? <>{t("Select what units you want to export to file using the toggles below")}</> : <></>}
         </span>
 
         <div className="flex w-full flex-col gap-2">
@@ -117,13 +119,13 @@ export function ImportExportModal(props: { open: boolean }) {
               text-bold border-b-2 border-b-white/10 pb-2 text-gray-400
             `}
           >
-            Control mode
+            {t("Control mode")}
           </div>
 
           <div className="flex flex-col justify-start gap-2">
             {Object.entries({
-              olympus: ["Olympus controlled", olButtonsVisibilityOlympus],
-              dcs: ["From DCS mission", olButtonsVisibilityDcs],
+              olympus: [t("Olympus controlled"), olButtonsVisibilityOlympus],
+              dcs: [t("From DCS mission"), olButtonsVisibilityDcs],
             }).map((entry, idx) => {
               return (
                 <div className="flex justify-between" key={idx}>
@@ -146,16 +148,16 @@ export function ImportExportModal(props: { open: boolean }) {
               text-bold mt-5 border-b-2 border-b-white/10 pb-2 text-gray-400
             `}
           >
-            Types and coalitions
+            {t("Types and coalitions")}
           </div>
 
           <table className="mr-16">
             <tbody>
               <tr>
                 <td></td>
-                <td className="pb-4 text-center font-bold text-blue-500">BLUE</td>
-                <td className="pb-4 text-center font-bold text-gray-500">NEUTRAL</td>
-                <td className="pb-4 text-center font-bold text-red-500">RED</td>
+                <td className="pb-4 text-center font-bold text-blue-500">{t("BLUE")}</td>
+                <td className="pb-4 text-center font-bold text-gray-500">{t("NEUTRAL")}</td>
+                <td className="pb-4 text-center font-bold text-red-500">{t("RED")}</td>
               </tr>
               {Object.entries({
                 "groundunit-sam": olButtonsVisibilityGroundunitSam,
@@ -201,7 +203,7 @@ export function ImportExportModal(props: { open: boolean }) {
                               Object.values(importData)
                                 .flatMap((unit) => unit)
                                 .filter((unit) => unit.markerCategory === entry[0] && unit.coalition === coalition).length}{" "}
-                            units{" "}
+                            {t("units")}{" "}
                           </span>
                         </td>
                       );
@@ -335,7 +337,7 @@ export function ImportExportModal(props: { open: boolean }) {
             hover:bg-blue-800
           `}
         >
-          Continue
+          {t("Continue")}
           <FontAwesomeIcon icon={faArrowRight} />
         </button>
 
@@ -351,7 +353,7 @@ export function ImportExportModal(props: { open: boolean }) {
             hover:bg-blue-800
           `}
         >
-          Back
+          {t("Back")}
         </button>
       </div>
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React from "react";
 import { faSkull, faCamera, faFlag, faLink, faUnlink, faAngleDoubleRight, faExclamationCircle, faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -54,6 +55,7 @@ export function InfoCallout(props: { title?: string; description?: string }) {
 
 // Used for the "You are playing as BLUE/RED Commander" callouts, only on the login page. Accepted values for coalition are 'blue' and 'red'.
 export function CommandCallout(props: { coalition?: string }) {
+  const t = useTranslation();
   return (
     <div
       className={`
@@ -69,11 +71,11 @@ export function CommandCallout(props: { coalition?: string }) {
           font-medium
         `}
       >
-        You are playing as
+        {t("You are playing as")}
         {props.coalition == "blue" ? (
-          <div className="inline-block font-bold text-blue-500">BLUE COMMANDER</div>
+          <div className="inline-block font-bold text-blue-500">{t("BLUE COMMANDER")}</div>
         ) : (
-          <div className="inline-block font-bold text-red-500">RED COMMANDER</div>
+          <div className="inline-block font-bold text-red-500">{t("RED COMMANDER")}</div>
         )}
       </div>
     </div>

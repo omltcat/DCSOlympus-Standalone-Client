@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useState, useEffect } from "react";
 import { Menu } from "./components/menu";
 import { OlSearchBar } from "../components/olsearchbar";
@@ -41,6 +42,7 @@ enum CategoryAccordion {
 }
 
 export function SpawnMenu(props: { open: boolean; onClose: () => void; children?: JSX.Element | JSX.Element[] }) {
+  const t = useTranslation();
   const [openAccordion, setOpenAccordion] = useState(CategoryAccordion.NONE);
   const [blueprint, setBlueprint] = useState(null as null | UnitBlueprint);
   const [effect, setEffect] = useState(null as null | string);
@@ -123,7 +125,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
   return (
     <Menu
       {...props}
-      title="Spawn menu"
+      title={t("Spawn menu")}
       showBackButton={blueprint !== null || effect !== null}
       onBack={() => {
         getApp().setState(OlympusState.SPAWN);
@@ -133,12 +135,11 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
       wiki={() => {
         return (
           <div className="h-full overflow-auto p-4 text-gray-400 no-scrollbar">
-            <h2 className="mb-4 font-bold">Spawn menu</h2>
-            <p>The spawn menu allows you to spawn new units in the current mission.</p>
-            <p>Moreover, it allows you to spawn effects like smokes and explosions.</p>
+            <h2 className="mb-4 font-bold">{t("Spawn menu")}</h2>
+            <p>{t("The spawn menu allows you to spawn new units in the current mission.")}</p>
+            <p>{t("Moreover, it allows you to spawn effects like smokes and explosions.")}</p>
             <p className="mt-2">
-              You can use the search bar to quickly find a specific unit. Otherwise, open the category you are interested in, and use the filters to refine your
-              selection.{" "}
+              {t("You can use the search bar to quickly find a specific unit. Otherwise, open the category you are interested in, and use the filters to refine your selection.")}{" "}
             </p>
             <img
               src="images/training/unitfilter.png"
@@ -148,20 +149,18 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
               `}
             />
             <div className="mt-2">
-              Click on a unit to enter the spawn properties menu. The menu is divided into multiple sections:
+              {t("Click on a unit to enter the spawn properties menu. The menu is divided into multiple sections:")}
               <ul className="ml-4 mt-2 list-inside list-decimal">
-                <li>Unit name and short description</li>
-                <li>Quick access name </li>
-                <li>Spawn properties</li>
-                <li>Loadout description</li>
+                <li>{t("Unit name and short description")}</li>
+                <li>{t("Quick access name")} </li>
+                <li>{t("Spawn properties")}</li>
+                <li>{t("Loadout description")}</li>
               </ul>
             </div>
-            <p>To get more info on each control, hover your cursor on it.</p>
-            <h2 className="my-4 font-bold">Quick access</h2>
+            <p>{t("To get more info on each control, hover your cursor on it.")}</p>
+            <h2 className="my-4 font-bold">{t("Quick access")}</h2>
             <p>
-              If you plan on reusing the same spawn multiple times during the mission, you can "star" the spawn properties. This will allow you to reuse them
-              quickly multiple times. The starred spawn will save all settings, so you can create starred spawn with multiple variations, e.g. loadouts, or
-              skill levels.
+              {t("If you plan on reusing the same spawn multiple times during the mission, you can \"star\" the spawn properties. This will allow you to reuse them quickly multiple times. The starred spawn will save all settings, so you can create starred spawn with multiple variations, e.g. loadouts, or skill levels.")}
             </p>
             <img
               src="images/training/starred.png"
@@ -179,7 +178,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
           <div className="p-5">
             <OlSearchBar onChange={(value) => setFilterString(value)} text={filterString} />
             <OlAccordion
-              title={`Aircraft`}
+              title={t("Aircraft")}
               open={openAccordion == CategoryAccordion.AIRCRAFT}
               onClick={() => {
                 setOpenAccordion(openAccordion === CategoryAccordion.AIRCRAFT ? CategoryAccordion.NONE : CategoryAccordion.AIRCRAFT);
@@ -203,7 +202,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                         selectedRole === role ? setSelectedRole(null) : setSelectedRole(role);
                       }}
                     >
-                      {role}
+                      {t(role, "mission")}
                     </div>
                   );
                 })}
@@ -229,12 +228,12 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                     );
                   })}
                 {filteredBlueprints.filter((blueprint) => blueprint.category === "aircraft").length === 0 && (
-                  <span className={`text-gray-400`}>No aircraft available</span>
+                  <span className={`text-gray-400`}>{t("No aircraft available")}</span>
                 )}
               </div>
             </OlAccordion>
             <OlAccordion
-              title={`Helicopters`}
+              title={t("Helicopters")}
               open={openAccordion == CategoryAccordion.HELICOPTER}
               onClick={() => {
                 setOpenAccordion(openAccordion === CategoryAccordion.HELICOPTER ? CategoryAccordion.NONE : CategoryAccordion.HELICOPTER);
@@ -258,7 +257,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                         selectedRole === role ? setSelectedRole(null) : setSelectedRole(role);
                       }}
                     >
-                      {role}
+                      {t(role, "mission")}
                     </div>
                   );
                 })}
@@ -284,12 +283,12 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                     );
                   })}
                 {filteredBlueprints.filter((blueprint) => blueprint.category === "helicopter").length === 0 && (
-                  <span className={`text-gray-400`}>No helicopter available</span>
+                  <span className={`text-gray-400`}>{t("No helicopter available")}</span>
                 )}
               </div>
             </OlAccordion>
             <OlAccordion
-              title={`Surface to Air Missiles (SAM sites)`}
+              title={t("Surface to Air Missiles (SAM sites)")}
               open={openAccordion == CategoryAccordion.SAM}
               onClick={() => {
                 setOpenAccordion(openAccordion === CategoryAccordion.SAM ? CategoryAccordion.NONE : CategoryAccordion.SAM);
@@ -318,12 +317,12 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                     );
                   })}
                 {filteredBlueprints.filter((blueprint) => blueprint.category === "groundunit" && blueprint.type === "SAM Site").length === 0 && (
-                  <span className={`text-gray-400`}>No SAM sites available</span>
+                  <span className={`text-gray-400`}>{t("No SAM sites available")}</span>
                 )}
               </div>
             </OlAccordion>
             <OlAccordion
-              title={`Anti Aircraft Artillery (AAA)`}
+              title={t("Anti Aircraft Artillery (AAA)")}
               open={openAccordion == CategoryAccordion.AAA}
               onClick={() => {
                 setOpenAccordion(openAccordion === CategoryAccordion.AAA ? CategoryAccordion.NONE : CategoryAccordion.AAA);
@@ -353,11 +352,11 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                   })}
                 {filteredBlueprints.filter((blueprint) => blueprint.canAAA).length === 0 && <span className={`
                   text-gray-400
-                `}>No AAA unit available</span>}
+                `}>{t("No AAA unit available")}</span>}
               </div>
             </OlAccordion>
             <OlAccordion
-              title={`Ground Units`}
+              title={t("Ground Units")}
               open={openAccordion == CategoryAccordion.GROUND_UNIT}
               onClick={() => {
                 setOpenAccordion(openAccordion === CategoryAccordion.GROUND_UNIT ? CategoryAccordion.NONE : CategoryAccordion.GROUND_UNIT);
@@ -384,7 +383,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                           selectedType === type ? setSelectedType(null) : setSelectedType(type);
                         }}
                       >
-                        {type}
+                        {t(type)}
                       </div>
                     );
                   })}
@@ -424,12 +423,12 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                     );
                   })}
                 {filteredBlueprints.filter((blueprint) => blueprint.category === "groundunit" && blueprint.type !== "SAM Site").length === 0 && (
-                  <span className={`text-gray-400`}>No ground unit available</span>
+                  <span className={`text-gray-400`}>{t("No ground unit available")}</span>
                 )}
               </div>
             </OlAccordion>
             <OlAccordion
-              title={`Ships and submarines`}
+              title={t("Ships and submarines")}
               open={openAccordion == CategoryAccordion.NAVY_UNIT}
               onClick={() => {
                 setOpenAccordion(openAccordion === CategoryAccordion.NAVY_UNIT ? CategoryAccordion.NONE : CategoryAccordion.NAVY_UNIT);
@@ -453,7 +452,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                         selectedType === type ? setSelectedType(null) : setSelectedType(type);
                       }}
                     >
-                      {type}
+                      {t(type)}
                     </div>
                   );
                 })}
@@ -479,13 +478,13 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                     );
                   })}
                 {filteredBlueprints.filter((blueprint) => blueprint.category === "navyunit").length === 0 && (
-                  <span className={`text-gray-400`}>No navy unit available</span>
+                  <span className={`text-gray-400`}>{t("No navy unit available")}</span>
                 )}
               </div>
             </OlAccordion>
             {commandModeOptions.commandMode === GAME_MASTER && (
               <OlAccordion
-                title="Effects (smokes, explosions etc)"
+                title={t("Effects (smokes, explosions etc)")}
                 open={openAccordion == CategoryAccordion.EFFECT}
                 onClick={() => {
                   setOpenAccordion(openAccordion === CategoryAccordion.EFFECT ? CategoryAccordion.NONE : CategoryAccordion.EFFECT);
@@ -502,7 +501,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                   <OlEffectListEntry
                     key={"explosion"}
                     icon={faExplosion}
-                    label={"Explosion"}
+                    label={t("Explosion")}
                     onClick={() => {
                       setEffect("explosion");
                     }}
@@ -510,7 +509,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                   <OlEffectListEntry
                     key={"smoke"}
                     icon={faSmog}
-                    label={"Smoke"}
+                    label={t("Smoke")}
                     onClick={() => {
                       setEffect("smoke");
                     }}
@@ -519,7 +518,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
               </OlAccordion>
             )}
             <OlAccordion
-              title={`Starred Spawns`}
+              title={t("Starred Spawns")}
               open={openAccordion == CategoryAccordion.STARRED}
               onClick={() => {
                 setOpenAccordion(openAccordion === CategoryAccordion.NONE ? CategoryAccordion.STARRED : CategoryAccordion.NONE);
@@ -572,7 +571,7 @@ export function SpawnMenu(props: { open: boolean; onClose: () => void; children?
                     );
                   })
                 ) : (
-                  <div className="p-2 text-sm text-white">No starred spawns, use the spawn menu to create a quick access spawn</div>
+                  <div className="p-2 text-sm text-white">{t("No starred spawns, use the spawn menu to create a quick access spawn")}</div>
                 )}
               </div>
             </OlAccordion>

@@ -1,3 +1,4 @@
+import type { InfoValues } from "../events";
 import * as turf from "@turf/turf";
 import { DomEvent, LatLng, LatLngBounds } from "leaflet";
 import {
@@ -570,7 +571,7 @@ export class UnitsManager {
           if (unit.ID in unitDestinations) unit.addDestination(unitDestinations[unit.ID]);
         }
       });
-      this.#showActionMessage(units, " new destination added");
+      this.#showActionMessage(units, "new destination added");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -612,7 +613,7 @@ export class UnitsManager {
       for (let idx in units) {
         getApp().getServerManager().addDestination(units[idx].ID, []);
       }
-      this.#showActionMessage(units, " stopped");
+      this.#showActionMessage(units, "stopped");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -634,7 +635,7 @@ export class UnitsManager {
       onExecution();
       units.forEach((unit: Unit) => unit.landAt(latlng));
 
-      this.#showActionMessage(units, " landing");
+      this.#showActionMessage(units, "landing");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -692,7 +693,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setSpeed(speed));
-      this.#showActionMessage(units, `setting speed to ${msToKnots(speed)} kts`);
+      this.#showActionMessage(units, "setting speed to {speed} kts", { speed: msToKnots(speed) });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -712,7 +713,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setSpeedType(speedType));
-      this.#showActionMessage(units, `setting speed type to ${speedType}`);
+      this.#showActionMessage(units, "setting speed type to {speedType}", { speedType });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -732,7 +733,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setAltitude(altitude));
-      this.#showActionMessage(units, `setting altitude to ${mToFt(altitude)} ft`);
+      this.#showActionMessage(units, "setting altitude to {altitude} ft", { altitude: mToFt(altitude) });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -752,7 +753,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setAltitudeType(altitudeType));
-      this.#showActionMessage(units, `setting altitude type to ${altitudeType}`);
+      this.#showActionMessage(units, "setting altitude type to {altitudeType}", { altitudeType });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -772,7 +773,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setROE(ROE));
-      this.#showActionMessage(units, `ROE set to ${ROE}`);
+      this.#showActionMessage(units, "ROE set to {roe}", { roe: ROE });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -793,7 +794,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setAlarmState(alarmState));
-      this.#showActionMessage(units, `Alarm State set to ${alarmState.toString()}`);
+      this.#showActionMessage(units, "Alarm State set to {alarm}", { alarm: alarmState });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -813,7 +814,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setReactionToThreat(reactionToThreat));
-      this.#showActionMessage(units, `reaction to threat set to ${reactionToThreat}`);
+      this.#showActionMessage(units, "reaction to threat set to {reaction}", { reaction: reactionToThreat });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -833,7 +834,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setEmissionsCountermeasures(emissionCountermeasure));
-      this.#showActionMessage(units, `emissions & countermeasures set to ${emissionCountermeasure}`);
+      this.#showActionMessage(units, "emissions & countermeasures set to {emissions}", { emissions: emissionCountermeasure });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -853,7 +854,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setOnOff(onOff));
-      this.#showActionMessage(units, `unit active set to ${onOff}`);
+      this.#showActionMessage(units, "unit active set to {active}", { active: onOff });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -873,7 +874,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setFollowRoads(followRoads));
-      this.#showActionMessage(units, `follow roads set to ${followRoads}`);
+      this.#showActionMessage(units, "follow roads set to {roads}", { roads: followRoads });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -893,7 +894,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setOperateAs(operateAs));
-      this.#showActionMessage(units, `operate as set to ${operateAs}`);
+      this.#showActionMessage(units, "operate as set to {operateAs}", { operateAs });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -926,7 +927,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setAdvancedOptions(isActiveTanker, isActiveAWACS, TACAN, radio, generalSettings));
-      this.#showActionMessage(units, `advanced options set`);
+      this.#showActionMessage(units, "advanced options set");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -968,7 +969,7 @@ export class UnitsManager {
           acquisitionRange
         )
       );
-      this.#showActionMessage(units, `engagement parameters set`);
+      this.#showActionMessage(units, "engagement parameters set");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -989,7 +990,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.attackUnit(ID));
-      this.#showActionMessage(units, `attacking unit ${this.getUnitByID(ID)?.getUnitName()}`);
+      this.#showActionMessage(units, "attacking unit {target}", { target: String(this.getUnitByID(ID)?.getUnitName()) });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1008,7 +1009,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.refuel());
-      this.#showActionMessage(units, `sent to nearest tanker`);
+      this.#showActionMessage(units, "sent to nearest tanker");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1035,7 +1036,7 @@ export class UnitsManager {
       } else callback(units);
     };
 
-    this.#showActionMessage(units, `following unit ${this.getUnitByID(ID)?.getUnitName()}`);
+    this.#showActionMessage(units, "following unit {target}", { target: String(this.getUnitByID(ID)?.getUnitName()) });
   }
 
   /** Instruct the selected units to perform precision bombing of specific coordinates
@@ -1057,7 +1058,7 @@ export class UnitsManager {
           unitTargets[unit.ID] = latlng;
         });
       units.forEach((unit: Unit) => unit.bombPoint(unitTargets[unit.ID]));
-      this.#showActionMessage(units, `unit bombing point`);
+      this.#showActionMessage(units, "unit bombing point");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1084,7 +1085,7 @@ export class UnitsManager {
           unitTargets[unit.ID] = latlng;
         });
       units.forEach((unit: Unit) => unit.carpetBomb(unitTargets[unit.ID]));
-      this.#showActionMessage(units, `unit carpet bombing point`);
+      this.#showActionMessage(units, "unit carpet bombing point");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1111,7 +1112,7 @@ export class UnitsManager {
           unitTargets[unit.ID] = latlng;
         });
       units.forEach((unit: Unit) => unit.fireAtArea(unitTargets[unit.ID]));
-      this.#showActionMessage(units, `unit firing at area`);
+      this.#showActionMessage(units, "unit firing at area");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1139,7 +1140,7 @@ export class UnitsManager {
           unitTargets[unit.ID] = latlng;
         });
       units.forEach((unit: Unit) => unit.fireLaser(unitTargets[unit.ID]));
-      this.#showActionMessage(units, `unit shining laser at point`);
+      this.#showActionMessage(units, "unit shining laser at point");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1167,7 +1168,7 @@ export class UnitsManager {
           unitTargets[unit.ID] = latlng;
         });
       units.forEach((unit: Unit) => unit.fireInfrared(unitTargets[unit.ID]));
-      this.#showActionMessage(units, `unit shining infrared at point`);
+      this.#showActionMessage(units, "unit shining infrared at point");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1199,7 +1200,7 @@ export class UnitsManager {
               unitTargets[unit.ID] = latlng;
             });
           units.forEach((unit: Unit) => unit.simulateFireFight(unitTargets[unit.ID], groundElevation));
-          this.#showActionMessage(units, `simulating fire fight`);
+          this.#showActionMessage(units, "simulating fire fight");
         } catch {
           console.warn("Simulate fire fight: could not retrieve ground elevation");
         }
@@ -1222,7 +1223,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.scenicAAA());
-      this.#showActionMessage(units, `unit set to perform scenic AAA`);
+      this.#showActionMessage(units, "unit set to perform scenic AAA");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1240,7 +1241,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.missOnPurpose());
-      this.#showActionMessage(units, `unit set to perform miss-on-purpose AAA`);
+      this.#showActionMessage(units, "unit set to perform miss-on-purpose AAA");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1267,7 +1268,7 @@ export class UnitsManager {
           unitTargets[unit.ID] = latlng;
         });
       units.forEach((unit: Unit) => unit.landAtPoint(unitTargets[unit.ID]));
-      this.#showActionMessage(units, `unit landing at point`);
+      this.#showActionMessage(units, "unit landing at point");
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1287,7 +1288,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setShotsScatter(shotsScatter));
-      this.#showActionMessage(units, `shots scatter set to ${shotsScatter}`);
+      this.#showActionMessage(units, "shots scatter set to {shotsScatter}", { shotsScatter });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1307,7 +1308,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units.forEach((unit: Unit) => unit.setShotsIntensity(shotsIntensity));
-      this.#showActionMessage(units, `shots intensity set to ${shotsIntensity}`);
+      this.#showActionMessage(units, "shots intensity set to {shotsIntensity}", { shotsIntensity });
     };
 
     if (getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) {
@@ -1356,7 +1357,7 @@ export class UnitsManager {
         getApp()
           .getServerManager()
           .cloneUnits(unitsData, true, 0 /* No spawn points, we delete the original units */, coalition as Coalition);
-        this.#showActionMessage(units, `created a group`);
+        this.#showActionMessage(units, "created a group");
       } else {
         getApp().addInfoMessage(`Groups can only be created from units of the same category`);
       }
@@ -1386,7 +1387,7 @@ export class UnitsManager {
   addToHotgroup(hotgroup: number, units: Unit[] | null = null) {
     if (units === null) units = this.getSelectedUnits();
     units.forEach((unit: Unit) => unit.setHotgroup(hotgroup));
-    this.#showActionMessage(units, `added to hotgroup ${hotgroup}`);
+    this.#showActionMessage(units, "added to hotgroup {hotgroup}", { hotgroup });
     HotgroupsChangedEvent.dispatch(this.getHotgroups());
   }
 
@@ -1419,7 +1420,7 @@ export class UnitsManager {
     let callback = (units) => {
       onExecution();
       units?.forEach((unit: Unit) => unit.delete(explosion, explosionType, false));
-      this.#showActionMessage(units as Unit[], `deleted`);
+      this.#showActionMessage(units as Unit[], "deleted");
     };
 
     if ((getApp().getMap().getOptions().protectDCSUnits && !units.every((unit) => unit.isControlledByOlympus())) || units.find((unit) => unit.getHuman())) {
@@ -1498,7 +1499,7 @@ export class UnitsManager {
         })
       )
     ); /* Can be applied to humans too */
-    getApp().addInfoMessage(`${this.#copiedUnits.length} units copied`);
+    getApp().addInfoMessage("{count} units copied", { count: this.#copiedUnits.length });
 
     CopiedUnitsEvents.dispatch(this.#copiedUnits);
   }
@@ -1582,7 +1583,7 @@ export class UnitsManager {
             }
           );
       }
-      getApp().addInfoMessage(`${this.#copiedUnits.length} units pasted`);
+      getApp().addInfoMessage("{count} units pasted", { count: this.#copiedUnits.length });
     } else {
       getApp().addInfoMessage("No units copied!");
     }
@@ -1907,9 +1908,19 @@ export class UnitsManager {
     }
   }
 
-  #showActionMessage(units: Unit[], message: string) {
-    if (units.length == 1) getApp().addInfoMessage(`${units[0].getUnitName()} ${message}`);
-    else if (units.length > 1) getApp().addInfoMessage(`${units[0].getUnitName()} and ${units.length - 1} other units ${message}`);
+  /**
+   * @param units Units receiving the order, in selection order.
+   * @param template Action text with named placeholders.
+   * @param values Settings and targets captured when the order was issued.
+   */
+  #showActionMessage(units: Unit[], template: string, values: InfoValues = {}) {
+    if (!units.length) return;
+    const unit = units[0].getUnitName();
+    const action = { template, values };
+    if (units.length === 1) getApp().addInfoMessage("{unit} {action}", { unit, action });
+    else getApp().addInfoMessage("{unit} and {others} other units {action}", {
+      unit, others: units.length - 1, total: units.length, action,
+    });
   }
 
   #showSlowDeleteDialog(units: Unit[]) {
@@ -1949,7 +1960,7 @@ export class UnitsManager {
     if (getApp().getMap().getOptions().protectDCSUnits && numProtectedUnits === 1 && numSelectedUnits === numProtectedUnits)
       getApp().addInfoMessage(`Notice: unit is protected`);
     if (getApp().getMap().getOptions().protectDCSUnits && numProtectedUnits > 1)
-      getApp().addInfoMessage(`Notice: selection contains ${numProtectedUnits} protected units.`);
-    if (numHumanUnits) getApp().addInfoMessage(`Notice: selection contains ${numHumanUnits} human units.`);
+      getApp().addInfoMessage("Notice: selection contains {count} protected units.", { count: numProtectedUnits });
+    if (numHumanUnits) getApp().addInfoMessage("Notice: selection contains {count} human units.", { count: numHumanUnits });
   }
 }

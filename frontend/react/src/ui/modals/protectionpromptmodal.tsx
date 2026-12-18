@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React from "react";
 import { Modal } from "./components/modal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -7,6 +8,7 @@ import { getApp } from "../../olympusapp";
 import { OlympusState } from "../../constants/constants";
 
 export function ProtectionPromptModal(props: { open: boolean }) {
+  const t = useTranslation();
   return (
     <Modal
       open={props.open}
@@ -20,7 +22,7 @@ export function ProtectionPromptModal(props: { open: boolean }) {
               dark:text-white
             `}
           >
-            Your selection contains protected units, are you sure you want to continue?
+            {t("Your selection contains protected units, are you sure you want to continue?")}
           </span>
           <span
             className={`
@@ -28,7 +30,7 @@ export function ProtectionPromptModal(props: { open: boolean }) {
               dark:text-gray-400
             `}
           >
-            Pressing "Continue" will cause all DCS controlled units in the current selection to abort their mission and start following Olympus commands only.
+            {t("Pressing \"Continue\" will cause all DCS controlled units in the current selection to abort their mission and start following Olympus commands only.")}
           </span>
           <span
             className={`
@@ -36,7 +38,7 @@ export function ProtectionPromptModal(props: { open: boolean }) {
               dark:text-gray-400
             `}
           >
-            If you are trying to delete a human player unit, they will be killed and de-slotted. Be careful!
+            {t("If you are trying to delete a human player unit, they will be killed and de-slotted. Be careful!")}
           </span>
           <span
             className={`
@@ -44,7 +46,7 @@ export function ProtectionPromptModal(props: { open: boolean }) {
               dark:text-gray-400
             `}
           >
-            To disable this warning, press on the{" "}
+            {t("To disable this warning, press on the")}{" "}
             <span
               className={`
                 inline-block translate-y-3 rounded-full border-[1px]
@@ -53,7 +55,7 @@ export function ProtectionPromptModal(props: { open: boolean }) {
             >
               <FaLock />
             </span>{" "}
-            button
+            {t("button")}
           </span>
         </div>
         <div className="flex">
@@ -71,7 +73,7 @@ export function ProtectionPromptModal(props: { open: boolean }) {
               hover:bg-blue-800
             `}
           >
-            Continue
+            {t("Continue")}
             <FontAwesomeIcon className={`my-auto`} icon={faArrowRight} />
           </button>
           <button
@@ -87,7 +89,7 @@ export function ProtectionPromptModal(props: { open: boolean }) {
               hover:bg-blue-800
             `}
           >
-            Back
+            {t("Back")}
           </button>
         </div>
       </div>

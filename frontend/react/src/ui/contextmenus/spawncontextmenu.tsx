@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { BLUE_COMMANDER, colors, COMMAND_MODE_OPTIONS_DEFAULTS, GAME_MASTER, NO_SUBSTATE, OlympusState, OlympusSubState } from "../../constants/constants";
 import { LatLng } from "leaflet";
@@ -52,6 +53,7 @@ enum CategoryGroup {
 }
 
 export function SpawnContextMenu(props: {}) {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE as OlympusSubState);
   const [xPosition, setXPosition] = useState(0);
@@ -231,58 +233,58 @@ export function SpawnContextMenu(props: {}) {
               checked={openAccordion === CategoryGroup.AIRCRAFT}
               onClick={() => (openAccordion !== CategoryGroup.AIRCRAFT ? setOpenAccordion(CategoryGroup.AIRCRAFT) : setOpenAccordion(CategoryGroup.NONE))}
               icon={olButtonsVisibilityAircraft}
-              tooltip="Show aircraft units"
+              tooltip={t("Show aircraft units")}
               buttonColor={spawnCoalition === "blue" ? colors.BLUE_COALITION : spawnCoalition === "neutral" ? colors.NEUTRAL_COALITION : colors.RED_COALITION}
             />
             <OlStateButton
               checked={openAccordion === CategoryGroup.HELICOPTER}
               onClick={() => (openAccordion !== CategoryGroup.HELICOPTER ? setOpenAccordion(CategoryGroup.HELICOPTER) : setOpenAccordion(CategoryGroup.NONE))}
               icon={olButtonsVisibilityHelicopter}
-              tooltip="Show helicopter units"
+              tooltip={t("Show helicopter units")}
               buttonColor={spawnCoalition === "blue" ? colors.BLUE_COALITION : spawnCoalition === "neutral" ? colors.NEUTRAL_COALITION : colors.RED_COALITION}
             />
             <OlStateButton
               checked={openAccordion === CategoryGroup.AIR_DEFENCE}
               onClick={() => (openAccordion !== CategoryGroup.AIR_DEFENCE ? setOpenAccordion(CategoryGroup.AIR_DEFENCE) : setOpenAccordion(CategoryGroup.NONE))}
               icon={olButtonsVisibilityGroundunitSam}
-              tooltip="Show air defence units"
+              tooltip={t("Show air defence units")}
               buttonColor={spawnCoalition === "blue" ? colors.BLUE_COALITION : spawnCoalition === "neutral" ? colors.NEUTRAL_COALITION : colors.RED_COALITION}
             />
             <OlStateButton
               checked={openAccordion === CategoryGroup.GROUND_UNIT}
               onClick={() => (openAccordion !== CategoryGroup.GROUND_UNIT ? setOpenAccordion(CategoryGroup.GROUND_UNIT) : setOpenAccordion(CategoryGroup.NONE))}
               icon={olButtonsVisibilityGroundunit}
-              tooltip="Show ground units"
+              tooltip={t("Show ground units")}
               buttonColor={spawnCoalition === "blue" ? colors.BLUE_COALITION : spawnCoalition === "neutral" ? colors.NEUTRAL_COALITION : colors.RED_COALITION}
             />
             <OlStateButton
               checked={openAccordion === CategoryGroup.NAVY_UNIT}
               onClick={() => (openAccordion !== CategoryGroup.NAVY_UNIT ? setOpenAccordion(CategoryGroup.NAVY_UNIT) : setOpenAccordion(CategoryGroup.NONE))}
               icon={olButtonsVisibilityNavyunit}
-              tooltip="Show navy units"
+              tooltip={t("Show navy units")}
               buttonColor={spawnCoalition === "blue" ? colors.BLUE_COALITION : spawnCoalition === "neutral" ? colors.NEUTRAL_COALITION : colors.RED_COALITION}
             />
-            <OlStateButton checked={showMore} onClick={() => setShowMore(!showMore)} icon={faEllipsisVertical} tooltip="Show more options" />
+            <OlStateButton checked={showMore} onClick={() => setShowMore(!showMore)} icon={faEllipsisVertical} tooltip={t("Show more options")} />
             {showMore && (
               <>
                 <OlStateButton
                   checked={openAccordion === CategoryGroup.EFFECT}
                   onClick={() => (openAccordion !== CategoryGroup.EFFECT ? setOpenAccordion(CategoryGroup.EFFECT) : setOpenAccordion(CategoryGroup.NONE))}
                   icon={faExplosion}
-                  tooltip="Show effects"
+                  tooltip={t("Show effects")}
                   className="ml-auto"
                 />
                 <OlStateButton
                   checked={openAccordion === CategoryGroup.SEARCH}
                   onClick={() => (openAccordion !== CategoryGroup.SEARCH ? setOpenAccordion(CategoryGroup.SEARCH) : setOpenAccordion(CategoryGroup.NONE))}
                   icon={faSearch}
-                  tooltip="Search unit"
+                  tooltip={t("Search unit")}
                 />
                 <OlStateButton
                   checked={openAccordion === CategoryGroup.STARRED}
                   onClick={() => (openAccordion !== CategoryGroup.STARRED ? setOpenAccordion(CategoryGroup.STARRED) : setOpenAccordion(CategoryGroup.NONE))}
                   icon={faStar}
-                  tooltip="Show starred spanws"
+                  tooltip={t("Show starred spanws")}
                 />
               </>
             )}
@@ -309,7 +311,7 @@ export function SpawnContextMenu(props: {}) {
                                 selectedRole === role ? setSelectedRole(null) : setSelectedRole(role);
                               }}
                             >
-                              {role}
+                              {t(role, "mission")}
                             </div>
                           );
                         })}
@@ -339,7 +341,7 @@ export function SpawnContextMenu(props: {}) {
                           <span
                             className={`text-gray-200`}
                           >
-                            No aircraft available
+                            {t("No aircraft available")}
                           </span>
                         )}
                       </div>
@@ -363,7 +365,7 @@ export function SpawnContextMenu(props: {}) {
                                 selectedRole === role ? setSelectedRole(null) : setSelectedRole(role);
                               }}
                             >
-                              {role}
+                              {t(role, "mission")}
                             </div>
                           );
                         })}
@@ -393,7 +395,7 @@ export function SpawnContextMenu(props: {}) {
                           <span
                             className={`text-gray-200`}
                           >
-                            No helicopter available
+                            {t("No helicopter available")}
                           </span>
                         )}
                       </div>
@@ -420,7 +422,7 @@ export function SpawnContextMenu(props: {}) {
                                   selectedType === type ? setSelectedType(null) : setSelectedType(type);
                                 }}
                               >
-                                {type}
+                                {t(type)}
                               </div>
                             );
                           })}
@@ -450,7 +452,7 @@ export function SpawnContextMenu(props: {}) {
                           <span
                             className={`text-gray-200`}
                           >
-                            No air defence unit available
+                            {t("No air defence unit available")}
                           </span>
                         )}
                       </div>
@@ -477,7 +479,7 @@ export function SpawnContextMenu(props: {}) {
                                   selectedType === type ? setSelectedType(null) : setSelectedType(type);
                                 }}
                               >
-                                {type}
+                                {t(type)}
                               </div>
                             );
                           })}
@@ -522,7 +524,7 @@ export function SpawnContextMenu(props: {}) {
                           <span
                             className={`text-gray-200`}
                           >
-                            No ground unit available
+                            {t("No ground unit available")}
                           </span>
                         )}
                       </div>
@@ -546,7 +548,7 @@ export function SpawnContextMenu(props: {}) {
                                 selectedType === type ? setSelectedType(null) : setSelectedType(type);
                               }}
                             >
-                              {type}
+                              {t(type)}
                             </div>
                           );
                         })}
@@ -576,7 +578,7 @@ export function SpawnContextMenu(props: {}) {
                           <span
                             className={`text-gray-200`}
                           >
-                            No navy unit available
+                            {t("No navy unit available")}
                           </span>
                         )}
                       </div>
@@ -593,7 +595,7 @@ export function SpawnContextMenu(props: {}) {
                         <OlEffectListEntry
                           key={"explosion"}
                           icon={faExplosion}
-                          label={"Explosion"}
+                          label={t("Explosion")}
                           onClick={() => {
                             setEffect("explosion");
                           }}
@@ -601,7 +603,7 @@ export function SpawnContextMenu(props: {}) {
                         <OlEffectListEntry
                           key={"smoke"}
                           icon={faSmog}
-                          label={"Smoke"}
+                          label={t("Smoke")}
                           onClick={() => {
                             setEffect("smoke");
                           }}
@@ -610,7 +612,7 @@ export function SpawnContextMenu(props: {}) {
                     </>
                   )}
                   {openAccordion === CategoryGroup.EFFECT && commandModeOptions.commandMode !== GAME_MASTER && (
-                    <div className="text-white">Not available in this mode</div>
+                    <div className="text-white">{t("Not available in this mode")}</div>
                   )}
                   {openAccordion === CategoryGroup.SEARCH && (
                     <div className="flex flex-col gap-2">
@@ -635,9 +637,9 @@ export function SpawnContextMenu(props: {}) {
                             );
                           })
                         ) : filterString === "" ? (
-                          <span className={`text-gray-200`}>Type to search</span>
+                          <span className={`text-gray-200`}>{t("Type to search")}</span>
                         ) : (
-                          <span className={`text-gray-200`}>No results</span>
+                          <span className={`text-gray-200`}>{t("No results")}</span>
                         )}
                       </div>
                     </div>
@@ -702,7 +704,7 @@ export function SpawnContextMenu(props: {}) {
                           );
                         })
                       ) : (
-                        <div className="p-2 text-sm text-white">No starred spawns, use the spawn menu to create a quick access spawn</div>
+                        <div className="p-2 text-sm text-white">{t("No starred spawns, use the spawn menu to create a quick access spawn")}</div>
                       )}
                     </div>
                   )}

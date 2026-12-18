@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Menu } from "./components/menu";
 import { OlCheckbox } from "../components/olcheckbox";
@@ -11,6 +12,7 @@ import { FaQuestionCircle } from "react-icons/fa";
 import { FaMinus, FaPlus } from "react-icons/fa6";
 
 export function GameMasterMenu(props: { open: boolean; onClose: () => void; children?: JSX.Element | JSX.Element[] }) {
+  const t = useTranslation();
   const [commandModeOptions, setCommandModeOptions] = useState(COMMAND_MODE_OPTIONS_DEFAULTS);
   const [currentSetupTime, setCurrentSetupTime] = useState(300);
   const [serverStatus, setServerStatus] = useState({} as ServerStatus);
@@ -24,7 +26,7 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
   }, []);
 
   return (
-    <Menu title="Game Master options" open={props.open} showBackButton={false} onClose={props.onClose} wiki={() => {
+    <Menu title={t("Game Master options")} open={props.open} showBackButton={false} onClose={props.onClose} wiki={() => {
       return (
         <div
           className={`
@@ -32,24 +34,24 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
             gap-2
           `}
         >
-          <h2 className="mb-4 font-bold">Game Master menu</h2>
+          <h2 className="mb-4 font-bold">{t("Game Master menu")}</h2>
           <div>
-            The Game Master menu allows the Game Master to set up the game session for the Real Time Strategy game mode of DCS Olympus. 
+            {t("The Game Master menu allows the Game Master to set up the game session for the Real Time Strategy game mode of DCS Olympus.")}
           </div>
           <div>
-            In this mode, commanders can play against eachother in a real-time strategy game, where they can spawn a limited amount of units. Each commander can only control units belonging to their coalition. Moreover, they can only see enemy units if detected, so proper placement of radars is crucial.
+            {t("In this mode, commanders can play against eachother in a real-time strategy game, where they can spawn a limited amount of units. Each commander can only control units belonging to their coalition. Moreover, they can only see enemy units if detected, so proper placement of radars is crucial.")}
           </div>
           <div>
-            The Game Master can set up the game session by restricting the unit spawns, setting the setup time, and restricting the eras of the units that can be spawned. Moreover, the Game Master can set the amount of spawn points available for each coalition.
+            {t("The Game Master can set up the game session by restricting the unit spawns, setting the setup time, and restricting the eras of the units that can be spawned. Moreover, the Game Master can set the amount of spawn points available for each coalition.")}
           </div>
           <div>
-            During the setup time, commanders can prepare the battlefield. As long as they have sufficient spawn points, they can place units anywhere on the map. After the setup time ends, the game starts and the restrictions are enforced.
+            {t("During the setup time, commanders can prepare the battlefield. As long as they have sufficient spawn points, they can place units anywhere on the map. After the setup time ends, the game starts and the restrictions are enforced.")}
           </div>
           <div>
-            When restrictions are enforced, commanders will no longer be able to spawn ground units, and air units can only be spawned from airfields.
+            {t("When restrictions are enforced, commanders will no longer be able to spawn ground units, and air units can only be spawned from airfields.")}
           </div>
           <div>
-            There are multiple additional modes of play. You can disable the spawn restrictions to allow commanders to spawn units freely, but can only see detected units, or you can set the spawn points to 0 to disable unit spawns entirely and force commanders to only use the units they have at the start of the game or that you provide.
+            {t("There are multiple additional modes of play. You can disable the spawn restrictions to allow commanders to spawn units freely, but can only see detected units, or you can set the spawn points to 0 to disable unit spawns entirely and force commanders to only use the units they have at the start of the game or that you provide.")}
           </div>
         </div>
       );
@@ -67,8 +69,7 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
                 <FaQuestionCircle />
               </div>
               <div className="text-sm text-gray-400">
-                Unit spawns are restricted. During the SETUP phase, commanders can spawn units according to the settings below. After the SETUP phase ends,
-                ground/navy units and air spawns are disabled, and commanders can spawn aircraft/helicopters only from airfields.
+                {t("Unit spawns are restricted. During the SETUP phase, commanders can spawn units according to the settings below. After the SETUP phase ends, ground/navy units and air spawns are disabled, and commanders can spawn aircraft/helicopters only from airfields.")}
               </div>
             </div>
             <div className="flex">
@@ -105,9 +106,11 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
                   style={{ width: `${Math.min(100, 100 - ((currentSetupTime - serverStatus.elapsedTime) / currentSetupTime) * 100)}%` }}
                 ></div>
                 {currentSetupTime - serverStatus.elapsedTime > 0 ? (
-                  <div className="mx-auto my-auto">SETUP ends in {secondsToTimeString(currentSetupTime - serverStatus.elapsedTime)}</div>
+                  <div className="mx-auto my-auto">
+                    {t("SETUP ends in {time}").replace("{time}", secondsToTimeString(currentSetupTime - serverStatus.elapsedTime))}
+                  </div>
                 ) : (
-                  <div className="mx-auto my-auto animate-pulse">SETUP ended, restrictions active</div>
+                  <div className="mx-auto my-auto animate-pulse">{t("SETUP ended, restrictions active")}</div>
                 )}
               </div>
               {commandModeOptions.commandMode === GAME_MASTER && (
@@ -139,11 +142,11 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
               <FaQuestionCircle />
             </div>
             <div className="text-sm text-gray-400">
-              Unit spawns are NOT restricted, therefore no setup time is enforced and commanders can spawn units as desired. Only unit detection is enforced.
+              {t("Unit spawns are NOT restricted, therefore no setup time is enforced and commanders can spawn units as desired. Only unit detection is enforced.")}
             </div>
           </div>
         )}
-        <span className="mt-5">Options: </span>
+        <span className="mt-5">{t("Options:")} </span>
         <div className="flex flex-col gap-3">
           <div
             className={`
@@ -163,7 +166,7 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
               data-disabled={!commandModeOptions.restrictSpawns || commandModeOptions.commandMode !== GAME_MASTER}
               className={`data-[disabled='true']:text-gray-400`}
             >
-              Restrict unit spawns
+              {t("Restrict unit spawns")}
             </span>
           </div>
           <div
@@ -188,7 +191,7 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
               data-disabled={!commandModeOptions.restrictSpawns || commandModeOptions.commandMode !== GAME_MASTER}
               className={`data-[disabled='true']:text-gray-400`}
             >
-              Restrict spawns to coalition
+              {t("Restrict spawns to coalition")}
             </span>
           </div>
           {Object.keys(ERAS_ORDER)
@@ -221,7 +224,7 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
                     data-disabled={!commandModeOptions.restrictSpawns || commandModeOptions.commandMode !== GAME_MASTER}
                     className={`data-[disabled='true']:text-gray-400`}
                   >
-                    Allow {era} units
+                    {t("Allow {era} units").replace("{era}", t(era))}
                   </span>
                 </div>
               );
@@ -240,7 +243,7 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
                 data-[disabled='true']:text-gray-400
               `}
             >
-              Blue spawn points
+              {t("Blue spawn points")}
             </span>
             <OlNumberInput
               min={0}
@@ -279,7 +282,7 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
                 data-[disabled='true']:text-gray-400
               `}
             >
-              Red spawn points
+              {t("Red spawn points")}
             </span>
             <OlNumberInput
               min={0}
@@ -320,7 +323,7 @@ export function GameMasterMenu(props: { open: boolean; onClose: () => void; chil
                 hover:bg-blue-800
               `}
             >
-              Apply
+              {t("Apply")}
             </button>
           )}
         </div>

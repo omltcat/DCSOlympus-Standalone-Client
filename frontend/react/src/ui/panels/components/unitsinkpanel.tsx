@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import React, { ForwardedRef, forwardRef, useEffect, useState } from "react";
 import { FaChevronDown, FaChevronUp, FaVolumeHigh, FaXmark } from "react-icons/fa6";
 import { getApp } from "../../../olympusapp";
@@ -7,6 +8,7 @@ import { faMicrophoneLines, faVolumeHigh } from "@fortawesome/free-solid-svg-ico
 import { OlRangeSlider } from "../../components/olrangeslider";
 
 export const UnitSinkPanel = forwardRef((props: { sink: UnitSink; shortcutKeys: string[]; onExpanded: () => void }, ref: ForwardedRef<HTMLDivElement>) => {
+  const t = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export const UnitSinkPanel = forwardRef((props: { sink: UnitSink; shortcutKeys: 
             onClick={() => {
               props.sink.setPtt(!props.sink.getPtt());
             }}
-            tooltip="Click to enable the loudspeaker"
+            tooltip={t("Click to enable the loudspeaker")}
           ></OlStateButton>
         </div>
       )}

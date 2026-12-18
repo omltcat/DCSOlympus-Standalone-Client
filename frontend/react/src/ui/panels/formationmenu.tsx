@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useCallback, useEffect, useState } from "react";
 import { Menu } from "./components/menu";
 import { OlDropdown, OlDropdownItem } from "../components/oldropdown";
@@ -8,6 +9,7 @@ import { formationTypes, UnitState } from "../../constants/constants";
 import { FormationCanvas } from "./components/formationcanvas";
 
 export function FormationMenu(props: { open: boolean; onClose: () => void; children?: JSX.Element | JSX.Element[] }) {
+  const t = useTranslation();
   const [leader, setLeader] = useState(null as Unit | null);
   const [wingmen, setWingmen] = useState([] as Unit[]);
 
@@ -68,17 +70,17 @@ export function FormationMenu(props: { open: boolean; onClose: () => void; child
   }
 
   return (
-    <Menu title="Formation menu" open={props.open} showBackButton={false} onClose={props.onClose}>
+    <Menu title={t("Formation menu")} open={props.open} showBackButton={false} onClose={props.onClose}>
       <div className="flex h-full flex-col gap-4 p-4">
-        <span className="text-white">Formation type presets</span>
+        <span className="text-white">{t("Formation type presets")}</span>
         <div className="flex gap-2">
-          <OlDropdown label={formationTypes[formationType]} className="w-full">
+          <OlDropdown label={t(formationTypes[formationType])} className="w-full">
             {Object.keys(formationTypes)
               .filter((type) => type !== "custom")
               .map((optionFormationType) => {
                 return (
                   <OlDropdownItem key={optionFormationType} onClick={() => setFormationType(optionFormationType)}>
-                    {formationTypes[optionFormationType]}
+                    {t(formationTypes[optionFormationType])}
                   </OlDropdownItem>
                 );
               })}
@@ -101,7 +103,7 @@ export function FormationMenu(props: { open: boolean; onClose: () => void; child
               hover:bg-blue-800
             `}
           >
-            Save
+            {t("Save")}
           </button>
           <button
             type="button"
@@ -134,7 +136,7 @@ export function FormationMenu(props: { open: boolean; onClose: () => void; child
               hover:bg-blue-800
             `}
           >
-            Load
+            {t("Load")}
           </button>
         </div>
         <FormationCanvas
@@ -171,7 +173,7 @@ export function FormationMenu(props: { open: boolean; onClose: () => void; child
             hover:bg-blue-800
           `}
         >
-          Apply
+          {t("Apply")}
         </button>
       </div>
     </Menu>

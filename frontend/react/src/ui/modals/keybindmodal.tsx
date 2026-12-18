@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Modal } from "./components/modal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -8,6 +9,7 @@ import { Shortcut } from "../../shortcut/shortcut";
 import { BindShortcutRequestEvent, ShortcutsChangedEvent } from "../../events";
 
 export function KeybindModal(props: { open: boolean }) {
+  const t = useTranslation();
   const [shortcuts, setShortcuts] = useState({} as { [key: string]: Shortcut });
   const [shortcut, setShortcut] = useState(null as null | Shortcut);
   const [code, setCode] = useState(null as null | string);
@@ -70,7 +72,7 @@ export function KeybindModal(props: { open: boolean }) {
             dark:text-white
           `}
         >
-          {shortcut?.getOptions().label}
+          {t(shortcut?.getOptions().label ?? "")}
         </span>
         <span
           className={`
@@ -78,7 +80,7 @@ export function KeybindModal(props: { open: boolean }) {
             dark:text-gray-400
           `}
         >
-          Press the key you want to bind to this event
+          {t("Press the key you want to bind to this event")}
         </span>
       </div>
       <div className="w-full text-center text-white">
@@ -88,20 +90,20 @@ export function KeybindModal(props: { open: boolean }) {
         {code}
       </div>
       <div className="text-white">
-        {available === true && <div className="text-green-600">Keybind is free!</div>}
+        {available === true && <div className="text-green-600">{t("Keybind is free!")}</div>}
         {available === false && (
           <div className="flex flex-col gap-2">
             <div className="flex gap-2">
-              Keybind is already in use:{" "}
+              {t("Keybind is already in use:")}{" "}
               <div
                 className={`flex flex-wrap gap-2 font-bold text-orange-600`}
               >
                 {inUseShortcuts.map((shortcut) => (
-                  <span key={shortcut.getId()}>{shortcut.getOptions().label}</span>
+                  <span key={shortcut.getId()}>{t(shortcut.getOptions().label)}</span>
                 ))}
               </div>
             </div>
-            <div className="text-gray-400">A key combination can be assigned to multiple actions, and all bound actions will fire</div>
+            <div className="text-gray-400">{t("A key combination can be assigned to multiple actions, and all bound actions will fire")}</div>
           </div>
         )}
       </div>
@@ -129,7 +131,7 @@ export function KeybindModal(props: { open: boolean }) {
               hover:bg-blue-800
             `}
           >
-            Continue
+            {t("Continue")}
             <FontAwesomeIcon icon={faArrowRight} />
           </button>
         )}
@@ -145,7 +147,7 @@ export function KeybindModal(props: { open: boolean }) {
             hover:bg-blue-800
           `}
         >
-          Back
+          {t("Back")}
         </button>
       </div>
       </div>

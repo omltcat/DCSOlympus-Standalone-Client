@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Menu } from "./components/menu";
 import { FaArrowDown, FaArrowUp, FaChevronRight, FaTrash } from "react-icons/fa";
@@ -21,6 +22,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { OlSearchBar } from "../components/olsearchbar";
 
 export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
+  const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE as OlympusSubState);
   const [activeCoalitionArea, setActiveCoalitionArea] = useState(null as null | CoalitionPolygon | CoalitionCircle);
@@ -187,7 +189,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
   return (
     <Menu
       open={props.open}
-      title="Draw"
+      title={t("Draw")}
       onClose={props.onClose}
       showBackButton={appSubState !== DrawSubState.NO_SUBSTATE}
       onBack={() => {
@@ -202,39 +204,32 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
               gap-2
             `}
           >
-            <h2 className="mb-4 font-bold">Drawing menu</h2>
+            <h2 className="mb-4 font-bold">{t("Drawing menu")}</h2>
             <div>
-              The drawing menu allows you to create and manage custom drawings, such as polygons and circles, and to generate IADS (Integrated Air Defense
-              System) areas. Moreover, you can manage the visibility and opacity of mission drawings, i.e. drawings from the Mission Editor.
+              {t("The drawing menu allows you to create and manage custom drawings, such as polygons and circles, and to generate IADS (Integrated Air Defense System) areas. Moreover, you can manage the visibility and opacity of mission drawings, i.e. drawings from the Mission Editor.")}
             </div>
-            <h2 className="my-4 font-bold">Custom drawings and IADS</h2>
+            <h2 className="my-4 font-bold">{t("Custom drawings and IADS")}</h2>
             <div>
-              To create a custom drawing, click on the 'Add polygon' or 'Add circle' buttons, then click on the map to add polygons or to move the drawing.
-              Double-click on the map to finish your creation. You can then edit the drawing by clicking on it. You can also move it up or down in the list, or
-              delete it.
+              {t("To create a custom drawing, click on the 'Add polygon' or 'Add circle' buttons, then click on the map to add polygons or to move the drawing. Double-click on the map to finish your creation. You can then edit the drawing by clicking on it. You can also move it up or down in the list, or delete it.")}
             </div>
             <div>
-              You can change the name and the coalition of the area. You can also generate an IADS area by selecting the types, eras, and ranges of units you
-              want to include in the area. You can also set the density and distribution of the IADS. If you check the 'Force coalition appropriate units' box,
-              the IADS will only include units that are appropriate for the coalition of the area (e.g. Hawk SAMs for {""}
-              <span className="text-blue-500">blue</span> and SA-6 SAMs for <span className={`
+              {t("You can change the name and the coalition of the area. You can also generate an IADS area by selecting the types, eras, and ranges of units you want to include in the area. You can also set the density and distribution of the IADS. If you check the 'Force coalition appropriate units' box, the IADS will only include units that are appropriate for the coalition of the area (e.g. Hawk SAMs for")} {""}
+              <span className="text-blue-500">{t("blue")}</span> {t("and SA-6 SAMs for")} <span className={`
                 text-red-500
-              `}>red</span>
+              `}>{t("red")}</span>
               ).
             </div>
             <div>
-              The IADS generator will create a random distribution of units in the area, based on the density and distribution you set. Units will be
-              concentrated around cities, and airbases that belong to the selected coalition.
+              {t("The IADS generator will create a random distribution of units in the area, based on the density and distribution you set. Units will be concentrated around cities, and airbases that belong to the selected coalition.")}
             </div>
-            <h2 className="my-4 font-bold">Mission drawings</h2>
+            <h2 className="my-4 font-bold">{t("Mission drawings")}</h2>
             <div>
-              You can manage the visibility and opacity of mission drawings by clicking on the eye icon. Moreover, you can change the opacity of the drawing by
-              using the slider. You can also hide or show all the drawings in a container.
+              {t("You can manage the visibility and opacity of mission drawings by clicking on the eye icon. Moreover, you can change the opacity of the drawing by using the slider. You can also hide or show all the drawings in a container.")}
             </div>
             <div>
-              You can search for a specific drawing by typing in the search bar. The search is case-insensitive and will match any part of the drawing name.
+              {t("You can search for a specific drawing by typing in the search bar. The search is case-insensitive and will match any part of the drawing name.")}
             </div>
-            <div>Any change you make is persistent and will be saved for the next time you reload Olympus, as long as the DCS mission was not restarted.</div>
+            <div>{t("Any change you make is persistent and will be saved for the next time you reload Olympus, as long as the DCS mission was not restarted.")}</div>
           </div>
         );
       }}
@@ -303,10 +298,10 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                 checked={false}
                 onClick={() => getApp().setState(OlympusState.DRAW, DrawSubState.DRAW_POLYGON)}
               >
-                <div className="text-sm">Add polygon</div>
+                <div className="text-sm">{t("Add polygon")}</div>
               </OlStateButton>
               <OlStateButton className="!w-full" icon={faCircle} checked={false} onClick={() => getApp().setState(OlympusState.DRAW, DrawSubState.DRAW_CIRCLE)}>
-                <div className="text-sm">Add circle</div>
+                <div className="text-sm">{t("Add circle")}</div>
               </OlStateButton>
             </div>
 
@@ -323,7 +318,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                   >
                     <FaPencil />
                   </span>
-                  Mission drawings
+                  {t("Mission drawings")}
                 </div>
                 <OlSearchBar
                   key="main-search"
@@ -352,7 +347,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                   >
                     <FaRegCompass />
                   </span>
-                  Navpoints
+                  {t("Navpoints")}
                 </div>
                 <OlSearchBar
                   key="navpoint-search"
@@ -382,7 +377,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
               `}
             >
               <div className="my-auto flex justify-between text-md">
-                Area label
+                {t("Area label")}
                 <div
                   className={`
                     cursor-pointer rounded-md bg-red-600 p-2
@@ -416,7 +411,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                 flex content-center justify-start gap-4 px-6 text-gray-200
               `}
             >
-              <div className="my-auto text-md">Coalition: </div>
+              <div className="my-auto text-md">{t("Coalition:")} </div>
               <OlCoalitionToggle
                 coalition={activeCoalitionArea.getCoalition()}
                 onClick={() => {
@@ -437,9 +432,9 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
               <div
                 className={`border-b-2 border-b-olympus-100 pb-4 text-gray-300`}
               >
-                Automatic IADS generation
+                {t("Automatic IADS generation")}
               </div>
-              <OlDropdown className="" label="Units types" disableAutoClose={true}>
+              <OlDropdown className="" label={t("Units types")} disableAutoClose={true}>
                 {types.map((type, idx) => {
                   if (!(type in typesSelection)) {
                     typesSelection[type] = true;
@@ -455,12 +450,12 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                           setTypesSelection(deepCopyTable(typesSelection));
                         }}
                       />
-                      <div>{type}</div>
+                      <div>{t(type)}</div>
                     </OlDropdownItem>
                   );
                 })}
               </OlDropdown>
-              <OlDropdown className="" label="Units eras" disableAutoClose={true}>
+              <OlDropdown className="" label={t("Units eras")} disableAutoClose={true}>
                 {eras.map((era) => {
                   if (!(era in erasSelection)) {
                     erasSelection[era] = true;
@@ -476,12 +471,12 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                           setErasSelection(deepCopyTable(erasSelection));
                         }}
                       />
-                      <div>{era}</div>
+                      <div>{t(era)}</div>
                     </OlDropdownItem>
                   );
                 })}
               </OlDropdown>
-              <OlDropdown className="" label="Units ranges" disableAutoClose={true}>
+              <OlDropdown className="" label={t("Units ranges")} disableAutoClose={true}>
                 {["Short range", "Medium range", "Long range"].map((range) => {
                   if (!(range in rangesSelection)) {
                     rangesSelection[range] = true;
@@ -497,14 +492,14 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                           setErasSelection(deepCopyTable(rangesSelection));
                         }}
                       />
-                      <div>{range}</div>
+                      <div>{t(range)}</div>
                     </OlDropdownItem>
                   );
                 })}
               </OlDropdown>
               <div>
                 <div className="flex justify-between">
-                  <div className="text-gray-100">IADS Density</div>
+                  <div className="text-gray-100">{t("IADS Density")}</div>
                   <div
                     className={`
                       font-bold
@@ -523,7 +518,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
               </div>
               <div>
                 <div className="flex justify-between">
-                  <div className="text-gray-100">IADS Distribution</div>
+                  <div className="text-gray-100">{t("IADS Distribution")}</div>
                   <div
                     className={`
                       font-bold
@@ -547,7 +542,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                     setForceCoalitionApproriateUnits(!forceCoalitionAppropriateUnits);
                   }}
                 />
-                Force coalition appropriate units
+                {t("Force coalition appropriate units")}
               </div>
               <button
                 type="button"
@@ -573,7 +568,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
                     )
                 }
               >
-                Generate IADS
+                {t("Generate IADS")}
               </button>
             </div>
           </div>

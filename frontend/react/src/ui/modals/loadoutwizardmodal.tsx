@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Modal } from "./components/modal";
 import { FaMagic, FaStar } from "react-icons/fa";
@@ -11,6 +12,7 @@ import { LoadoutBlueprint, LoadoutItemBlueprint, UnitBlueprint } from "../../int
 import { OlToggle } from "../components/oltoggle";
 
 export function LoadoutWizardModal(props: { open: boolean }) {
+    const t = useTranslation();
     const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
     const [appSubState, setAppSubState] = useState(NO_SUBSTATE);
     const [previousState, setPreviousState] = useState(OlympusState.NOT_INITIALIZED);
@@ -68,7 +70,7 @@ export function LoadoutWizardModal(props: { open: boolean }) {
                   my-auto text-4xl text-gray-300
                 `}
                 />
-                <div className="my-auto">Loadout wizard</div>
+                <div className="my-auto">{t("Loadout wizard")}</div>
             </div>
             <WeaponsWizard
                 selectedWeapons={selectedWeapons}
@@ -82,7 +84,7 @@ export function LoadoutWizardModal(props: { open: boolean }) {
             <div className="mt-auto flex justify-between">
                 <div className="flex gap-2 text-gray-200">
                     <FaStar className={`my-auto text-2xl text-gray-200`}/>
-                    <div className={`my-auto mr-auto`}>Keep for the rest of the session</div>
+                    <div className={`my-auto mr-auto`}>{t("Keep for the rest of the session")}</div>
                     <OlToggle toggled={isPersistent} onClick={() => setIsPersistent(!isPersistent)} />
                 </div>
                 <button
@@ -151,7 +153,7 @@ export function LoadoutWizardModal(props: { open: boolean }) {
                       hover:bg-blue-800
                     `}
                 >
-                    Continue
+                    {t("Continue")}
                     <FontAwesomeIcon className={`my-auto`} icon={faArrowRight} />
                 </button>
             </div>

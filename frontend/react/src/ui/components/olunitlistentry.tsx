@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
@@ -13,8 +14,9 @@ export function OlUnitListEntry(props: {
   cost: number;
   onClick: () => void;
 }) {
+  const t = useTranslation();
   let pillString = "" as string | undefined;
-  if (props.showCost) pillString = `${props.cost} points`;
+  if (props.showCost) pillString = t("{count} points").replace("{count}", String(props.cost));
   else {
     if (["aircraft", "helicopter"].includes(props.blueprint.category)) {
       let roles = props.blueprint.loadouts?.flatMap((loadout) => loadout.roles).filter((role) => role !== "No task");
@@ -26,10 +28,10 @@ export function OlUnitListEntry(props: {
           return acc;
         }, [] as string[]);
         let mainRole = mode(roles);
-        pillString = uniqueRoles.length > 6 ? "Multirole" : mainRole;
+        pillString = uniqueRoles.length > 6 ? t("Multirole", "mission") : t(mainRole ?? "", "mission");
       }
     } else {
-      if (props.blueprint.category) pillString = props.blueprint.type;
+      if (props.blueprint.category) pillString = t(props.blueprint.type);
     }
   }
   return (

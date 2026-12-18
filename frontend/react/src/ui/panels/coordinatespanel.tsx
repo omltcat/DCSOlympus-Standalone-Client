@@ -1,3 +1,4 @@
+import { useTranslation } from "../language";
 import React, { useEffect, useRef, useState } from "react";
 import { OlLocation } from "../components/ollocation";
 import { LatLng } from "leaflet";
@@ -9,6 +10,7 @@ import { Unit } from "../../unit/unit";
 import { getApp } from "../../olympusapp";
 
 export function CoordinatesPanel(props: {}) {
+  const t = useTranslation();
   const [latlng, setLatlng] = useState(new LatLng(0, 0));
   const [elevation, setElevation] = useState(0);
   const [bullseyes, setBullseyes] = useState(null as null | { [name: string]: Bullseye });
@@ -156,7 +158,7 @@ export function CoordinatesPanel(props: {}) {
               if (isSecureContext && navigator.clipboard) {
                 try {
                   await navigator.clipboard.writeText(copyableCoordinates);
-                  getApp().addInfoMessage(`Coordinates copied to clipboard: ${copyableCoordinates}`);
+                  getApp().addInfoMessage("Coordinates copied to clipboard: {coordinates}", { coordinates: copyableCoordinates });
                 } catch (err) {
                   setCopyCoordsOpen(true);
                   console.error('Failed to copy text: ', err);
@@ -174,7 +176,7 @@ export function CoordinatesPanel(props: {}) {
             >
               <FaCopy />
             </span>
-            <div className="min-w-12">Copy last click</div>
+            <div className="min-w-12">{t("Copy last click")}</div>
           </div>
         </div>,
 

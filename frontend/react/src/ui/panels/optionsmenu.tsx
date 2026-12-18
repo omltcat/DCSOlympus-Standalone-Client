@@ -1,3 +1,4 @@
+import { LanguagePicker, useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { Menu } from "./components/menu";
 import { OlCheckbox } from "../components/olcheckbox";
@@ -23,6 +24,7 @@ const enum Accordion {
 }
 
 export function OptionsMenu(props: { open: boolean; onClose: () => void; children?: JSX.Element | JSX.Element[] }) {
+  const t = useTranslation();
   const [mapOptions, setMapOptions] = useState(MAP_OPTIONS_DEFAULTS);
   const [shortcuts, setShortcuts] = useState({} as { [key: string]: Shortcut });
   const [openAccordion, setOpenAccordion] = useState(Accordion.NONE);
@@ -64,17 +66,18 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
   }, []);
 
   return (
-    <Menu title="User preferences" open={props.open} showBackButton={false} onClose={props.onClose} wikiDisabled={true}>
+    <Menu title={t("User preferences")} open={props.open} showBackButton={false} onClose={props.onClose} wikiDisabled={true}>
       <div
         className={`
           flex h-full flex-col justify-end gap-2 p-5 font-normal text-gray-800
           dark:text-white
         `}
       >
+        <LanguagePicker />
         <OlAccordion
           onClick={() => setOpenAccordion(openAccordion !== Accordion.BINDINGS ? Accordion.BINDINGS : Accordion.NONE)}
           open={openAccordion === Accordion.BINDINGS}
-          title="Key bindings"
+          title={t("Key bindings")}
         >
           <OlSearchBar onChange={(value) => setFilterString(value)} text={filterString} />
           <div
@@ -83,7 +86,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             `}
           >
             {Object.entries(shortcuts)
-              .filter(([id, shortcut]) => shortcut.getOptions().label.toLowerCase().indexOf(filterString.toLowerCase()) >= 0)
+              .filter(([id, shortcut]) => t(shortcut.getOptions().label).toLowerCase().indexOf(filterString.toLowerCase()) >= 0)
               .map(([id, shortcut]) => {
                 return (
                   <div
@@ -98,7 +101,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
                       BindShortcutRequestEvent.dispatch(shortcut);
                     }}
                   >
-                    <span>{shortcut.getOptions().label}</span>
+                    <span>{t(shortcut.getOptions().label)}</span>
                     <span className="flex gap-1">
                       {shortcut.getOptions().ctrlKey && "Ctrl + "}
                       {shortcut.getOptions().altKey && "Alt + "}
@@ -114,7 +117,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
         <OlAccordion
           onClick={() => setOpenAccordion(openAccordion !== Accordion.MAP_OPTIONS ? Accordion.MAP_OPTIONS : Accordion.NONE)}
           open={openAccordion === Accordion.MAP_OPTIONS}
-          title="Map options"
+          title={t("Map options")}
         >
           <div
             className={`
@@ -125,7 +128,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showUnitLabels", !mapOptions.showUnitLabels)}
           >
             <OlCheckbox checked={mapOptions.showUnitLabels} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show unit labels</span>
+            <span className="my-auto">{t("Show unit labels")}</span>
           </div>
           <div
             className={`
@@ -136,7 +139,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showUnitCallsigns", !mapOptions.showUnitCallsigns)}
           >
             <OlCheckbox checked={mapOptions.showUnitCallsigns} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show unit Mission Editor callsigns</span>
+            <span className="my-auto">{t("Show unit Mission Editor callsigns")}</span>
           </div>
           <div
             className={`
@@ -147,7 +150,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showUnitsEngagementRings", !mapOptions.showUnitsEngagementRings)}
           >
             <OlCheckbox checked={mapOptions.showUnitsEngagementRings} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show threat rings</span>
+            <span className="my-auto">{t("Show threat rings")}</span>
           </div>
           <div
             className={`
@@ -158,7 +161,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showUnitsAcquisitionRings", !mapOptions.showUnitsAcquisitionRings)}
           >
             <OlCheckbox checked={mapOptions.showUnitsAcquisitionRings} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show detection rings</span>
+            <span className="my-auto">{t("Show detection rings")}</span>
           </div>
           <div
             className={`
@@ -169,7 +172,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showUnitsTemporaryEngagementRings", !mapOptions.showUnitsTemporaryEngagementRings)}
           >
             <OlCheckbox checked={mapOptions.showUnitsTemporaryEngagementRings} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show temporary engagement rings</span>
+            <span className="my-auto">{t("Show temporary engagement rings")}</span>
           </div>
           <div
             className={`
@@ -180,7 +183,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showUnitContacts", !mapOptions.showUnitContacts)}
           >
             <OlCheckbox checked={mapOptions.showUnitContacts} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show detection lines</span>
+            <span className="my-auto">{t("Show detection lines")}</span>
           </div>
           <div
             className={`
@@ -191,7 +194,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showUnitTargets", !mapOptions.showUnitTargets)}
           >
             <OlCheckbox checked={mapOptions.showUnitTargets} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show unit targets</span>
+            <span className="my-auto">{t("Show unit targets")}</span>
           </div>
           <div
             className={`
@@ -202,7 +205,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("hideUnitsShortRangeRings", !mapOptions.hideUnitsShortRangeRings)}
           >
             <OlCheckbox checked={mapOptions.hideUnitsShortRangeRings} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Hide short range rings</span>
+            <span className="my-auto">{t("Hide short range rings")}</span>
           </div>
 
           <div
@@ -214,7 +217,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("hideGroupMembers", !mapOptions.hideGroupMembers)}
           >
             <OlCheckbox checked={mapOptions.hideGroupMembers} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Hide group members</span>
+            <span className="my-auto">{t("Hide group members")}</span>
           </div>
           <div
             className={`
@@ -225,7 +228,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showMinimap", !mapOptions.showMinimap)}
           >
             <OlCheckbox checked={mapOptions.showMinimap} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show minimap</span>
+            <span className="my-auto">{t("Show minimap")}</span>
           </div>
           <div
             className={`
@@ -236,7 +239,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             onClick={() => getApp().getMap().setOption("showRacetracks", !mapOptions.showRacetracks)}
           >
             <OlCheckbox checked={mapOptions.showRacetracks} onChange={() => {}}></OlCheckbox>
-            <span className="my-auto">Show racetracks</span>
+            <span className="my-auto">{t("Show racetracks")}</span>
           </div>
           <>
             {commandModeOptions.commandMode === GAME_MASTER && (
@@ -262,11 +265,11 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
                       }}
                       coalition={mapOptions.AWACSCoalition}
                     />
-                    <span className="my-auto">Coalition of unit bullseye info</span>
+                    <span className="my-auto">{t("Coalition of unit bullseye info")}</span>
                   </div>
                   <div className="flex gap-1 text-sm text-gray-400">
                     <FaQuestionCircle className={`my-auto w-8`} />{" "}
-                    <div className={`my-auto ml-2`}>Change the coalition of the bullseye to use to provide bullseye information in the unit tooltip.</div>
+                    <div className={`my-auto ml-2`}>{t("Change the coalition of the bullseye to use to provide bullseye information in the unit tooltip.")}</div>
                   </div>
                 </div>
               </div>
@@ -277,7 +280,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
         <OlAccordion
           onClick={() => setOpenAccordion(openAccordion !== Accordion.CAMERA_PLUGIN ? Accordion.CAMERA_PLUGIN : Accordion.NONE)}
           open={openAccordion === Accordion.CAMERA_PLUGIN}
-          title="Camera plugin options"
+          title={t("Camera plugin options")}
         >
           <div
             className={`
@@ -291,7 +294,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
                   dark:text-white
                 `}
               >
-                DCS Camera Zoom Scaling
+                {t("DCS Camera Zoom Scaling")}
               </span>
             </div>
             <OlRangeSlider
@@ -313,7 +316,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
                 dark:text-white
               `}
             >
-              DCS Camera Port
+              {t("DCS Camera Port")}
             </span>
             <div className="flex">
               <OlNumberInput
@@ -349,7 +352,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
             hover:bg-blue-800
           `}
         >
-          Reset all settings
+          {t("Reset all settings")}
           <FaXmark />
         </button>
 
@@ -361,7 +364,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
                 dark:text-white
               `}
             >
-              Admin password
+              {t("Admin password")}
             </label>
             <input
               type="password"
@@ -376,7 +379,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
                 dark:focus:ring-blue-500
                 focus:border-blue-500 focus:ring-blue-500
               `}
-              placeholder="Enter password"
+              placeholder={t("Enter password")}
               required
             />
           </div>
@@ -393,7 +396,7 @@ export function OptionsMenu(props: { open: boolean; onClose: () => void; childre
               hover:bg-blue-800
             `}
           >
-            Open advanced settings menu
+            {t("Open advanced settings menu")}
             <FaCog />
           </button>
         </div>
