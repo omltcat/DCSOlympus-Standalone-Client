@@ -1,4 +1,4 @@
-# Olympus client for v2.0.5
+# Olympus standalone client
 
 The `client` branch contains the bilingual React frontend in `frontend/react`
 and the Windows launcher, shared transport and server patch in `frontend/portable`.
@@ -16,7 +16,7 @@ npm ci --prefix frontend/portable/runtime --ignore-scripts
 ```
 
 For an existing deployment, restore the matching `server.key` and `server.crt`
-to `build/Olympus-TCP-Server-v2.0.5/frontend/cert/` from your private backup.
+to `build/Olympus-TCP-Server-<version>/frontend/cert/` from your private backup (where `<version>` matches `version.json`).
 Keep this backup outside the build directory. Each deployed client trusts
 the public key derived from this pair.
 
@@ -38,9 +38,9 @@ This file stays local. Keep the tracked config template free of credentials.
 
 * `build/Olympus Client` is your local client. Its config and maps survive rebuilds.
   Edit its `config.json` and run `StartOlympus.bat`.
-* `build/Olympus-Players-v2.0.5/Olympus Client` is the player distribution.
+* `build/Olympus-Players-<version>/Olympus Client` is the player distribution.
   The optional `-Zip` switch packages a fresh copy.
-* `build/Olympus-TCP-Server-v2.0.5` is the private server patch.
+* `build/Olympus-TCP-Server-<version>` is the private server patch.
   Follow `SERVER.txt` there. It contains the server key and must stay private.
 
 Switch branches in this directory with `git switch release-candidate` and

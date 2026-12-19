@@ -7,7 +7,8 @@ $runtime = "$deps/node-win-x64/bin/node.exe"
 $signature = Get-AuthenticodeSignature $runtime
 if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=OpenJS Foundation,') { throw "Unexpected Node signature" }
 if ((& $runtime --version) -ne 'v24.24.0') { throw "Node version does not match bundled notices" }
-if ((Get-Content "version.json" -Raw | ConvertFrom-Json).version -ne 'v2.0.5') { throw "Incorrect Olympus version" }
+$version = (Get-Content "version.json" -Raw -Encoding utf8 | ConvertFrom-Json).version
+if ($version -notmatch '^v\d+\.\d+\.\d+') { throw "Invalid Olympus version in version.json: $version" }
 
 # Reuse the server identity. Run prepare-server.mjs --initialize only for a new installation.
 node "$PSScriptRoot/prepare-server.mjs"
@@ -23,7 +24,7 @@ try {
 $out = "build/portable/$(New-Guid)/Olympus Client"
 New-Item -ItemType Directory "$out" -Force | Out-Null
 Copy-Item "build/portable/public" "$out/public" -Recurse -Exclude '*.py'
-# Four icon URLs in v2.0.5 CSS have no corresponding files in the release.
+# Four icon URLs in Olympus CSS have no corresponding files in the release.
 # Keep the cluster center light so the dark unit count remains readable.
 $colors = @{ blue = '#60a5fa'; red = '#f87171'; neutral = '#cbd5e1' }
 foreach ($side in $colors.Keys) {
@@ -42,6 +43,9 @@ Copy-Item frontend/react/src/map/terrain.json "$out/terrain.json"
 foreach ($file in 'config.json','server.mjs','olympus-wire.cjs','maps.mjs','StartOlympus.bat','README.txt') {
   Copy-Item "$PSScriptRoot/$file" "$out/$file"
 }
+$utf8NoBom = [Text.UTF8Encoding]::new($false)
+$readmeText = [IO.File]::ReadAllText("$PWD/$out/README.txt", $utf8NoBom).Replace('{{OLYMPUS_VERSION_NUMBER}}', $version)
+[IO.File]::WriteAllText("$PWD/$out/README.txt", $readmeText, $utf8NoBom)
 # Only the server address can be customized in the player distribution.
 if (Test-Path 'build/client-deps/player-server.txt') {
   $defaults = Get-Content "$out/config.json" -Raw | ConvertFrom-Json
@@ -55,7 +59,7 @@ Copy-Item "$font/LICENSE" "$out/public/fonts/LICENSE.txt"
 Copy-Item "$font/files/*-wght-normal.woff2" "$out/public/fonts/files"
 (Get-Content "$font/index.css" -Raw).Replace('Inter Variable','Inter') | Set-Content "$out/public/fonts/inter.css" -Encoding utf8
 # Publish only the fresh staging files. Never distribute a personal config or server key.
-$players = 'build/Olympus-Players-v2.0.5'
+$players = "build/Olympus-Players-$version"
 New-Item -ItemType Directory -Force $players | Out-Null
 Copy-Item -LiteralPath $out -Destination $players -Recurse -Force
 # Preserve the player's server settings and certificates across local builds.
@@ -68,5 +72,5 @@ foreach ($item in Get-ChildItem -LiteralPath $out) {
   Copy-Item -LiteralPath $item.FullName -Destination $client -Recurse -Force
 }
 if ($Zip) {
-  Compress-Archive -LiteralPath $out -DestinationPath build/Olympus-Client-v2.0.5-win-x64-r1.zip -Force
+  Compress-Archive -LiteralPath $out -DestinationPath "build/Olympus-Client-$version-win-x64-r1.zip" -Force
 }

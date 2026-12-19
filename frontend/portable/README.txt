@@ -1,4 +1,4 @@
-Olympus portable client   |   v2.0.5   |   Windows x64
+Olympus portable client   |   {{OLYMPUS_VERSION_NUMBER}}   |   Windows x64
 
 客户端放在独立文件夹。服务器需安装配套 TCP 补丁。编辑 config.json，使用
 tls://域名或IP:端口。双击 StartOlympus.bat，保持控制台
@@ -43,7 +43,7 @@ Theatres without an installed archive use the usual online sources.
 覆盖范围外留空。未安装地形包时，使用原有的在线图源。
 
 The UI, Inter font
-and four stock v2.0.5 unit catalogs are local. mods.json and live data come
+and four stock {{OLYMPUS_VERSION_NUMBER}} unit catalogs are local. mods.json and live data come
 from the Olympus server. Edits to the server's stock catalogs are not synced.
 Unit previews use Wikipedia. The client shows its installed version without checking GitHub.
 This release omits built-in SRS audio.

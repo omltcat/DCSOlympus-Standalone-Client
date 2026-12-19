@@ -1,4 +1,4 @@
-// Drop-in frontend/build/www.js for Olympus v2.0.5. Only TLS game messages reach this public port.
+// Drop-in frontend/build/www.js for Olympus {{OLYMPUS_VERSION_NUMBER}}. Only TLS game messages reach this public port.
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -10,8 +10,9 @@ const wire = require("./olympus-wire.cjs");
 
 const args = process.argv.slice(2);
 const index = args.findIndex(arg => arg === "--config" || arg === "-c");
-const location = index >= 0 ? args[index + 1] : args.find(arg => arg.startsWith("--config="))?.slice(9);
-if (!location) throw Error("Missing --config path to olympus.json");
+const rawLocation = index >= 0 ? args[index + 1] : args.find(arg => arg.startsWith("--config="))?.slice(9);
+if (!rawLocation) throw Error("Missing --config path to olympus.json");
+const location = path.resolve(rawLocation);
 const { frontend } = JSON.parse(fs.readFileSync(location, "utf8").replace(/^\uFEFF/, ""));
 const port = Number(frontend.port);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid Olympus frontend.port");
@@ -92,7 +93,7 @@ function accept(socket) {
 }
 
 const service = tls.createServer(options, accept);
-// Manager v2.0.5 polls localhost to enable its Stop button. This endpoint
+// Olympus Manager polls localhost to enable its Stop button. This endpoint
 // has no access to Express, credentials, or files, and only receives loopback traffic.
 const health = http.createServer((req, res) => {
   if (req.method !== "GET" || req.url !== "/" || req.headers.host !== "localhost:" + port) return res.destroy();
@@ -115,5 +116,5 @@ const listener = net.createServer(socket => {
   });
 });
 local.listen(0, "127.0.0.1", () => {
-  listener.listen(port, () => console.log("Olympus v2.0.5 TCP/TLS listening on", port));
+  listener.listen(port, () => console.log("Olympus {{OLYMPUS_VERSION_NUMBER}} TCP/TLS listening on", port));
 });

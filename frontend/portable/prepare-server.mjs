@@ -5,7 +5,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../../build");
-const server = join(root, "Olympus-TCP-Server-v2.0.5");
+const { version } = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../version.json"), "utf8").replace(/^\uFEFF/, ""));
+if (typeof version !== "string" || !/^v\d+\.\d+\.\d+/.test(version)) throw Error(`Invalid Olympus version in version.json: ${version}`);
+const server = join(root, "Olympus-TCP-Server-" + version);
 const certDir = join(server, "frontend/cert");
 const code = join(server, "frontend/build");
 const keyFile = join(certDir, "server.key");
@@ -21,13 +23,25 @@ if (process.argv.includes("--initialize")) {
     "-key", keyFile, "-out", certFile, "-subj", "/CN=Olympus", "-addext", "basicConstraints=critical,CA:FALSE",
     "-addext", "keyUsage=critical,digitalSignature", "-addext", "extendedKeyUsage=serverAuth"]);
 }
+if (!existsSync(certFile) || !existsSync(keyFile)) {
+  throw Error(`Missing server.key or server.crt in ${certDir}. Restore them from your private backup for an existing deployment, or run with --initialize for a new one.`);
+}
 const cert = new X509Certificate(readFileSync(certFile));
 if (!cert.checkPrivateKey(createPrivateKey(readFileSync(keyFile)))) throw Error("Server certificate and private key do not match.");
 if (existsSync(pinFile) && !cert.publicKey.equals(createPublicKey(readFileSync(pinFile)))) throw Error("Existing client trusts a different key.");
 mkdirSync(code, { recursive: true });
-copyFileSync(join(import.meta.dirname, "www.cjs"), join(code, "www.js"));
+/**
+ * Copy a UTF-8 template while filling in the target Olympus version.
+ * @param {string} sourcePath Template file path.
+ * @param {string} destPath Output file path.
+ */
+function copyWithVersion(sourcePath, destPath) {
+  const contents = readFileSync(sourcePath, "utf8").replaceAll("{{OLYMPUS_VERSION_NUMBER}}", version);
+  writeFileSync(destPath, contents, "utf8");
+}
+copyWithVersion(join(import.meta.dirname, "www.cjs"), join(code, "www.js"));
 copyFileSync(join(import.meta.dirname, "olympus-wire.cjs"), join(code, "olympus-wire.cjs"));
-copyFileSync(join(import.meta.dirname, "SERVER.txt"), join(server, "SERVER.txt"));
+copyWithVersion(join(import.meta.dirname, "SERVER.txt"), join(server, "SERVER.txt"));
 // Export only the verification key to the clean client staging area.
 const staging = join(root, "client-deps/server-public-key.pem");
 mkdirSync(join(root, "client-deps"), { recursive: true });
