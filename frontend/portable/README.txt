@@ -16,6 +16,7 @@ Reload the browser after restarting.
 defaultRole    Game master (default), Blue commander, Red commander
 password       Optional role password. Leave "" for manual entry.
 browser        default, chrome, chromium, edge, firefox, disabled
+showSrsUI      false (default), true — show or hide built-in SRS audio UI
 
 The password is stored as plain text in config.json. Keep your personal copy
 private and clear the password before sharing this folder. The browser fills
@@ -25,6 +26,7 @@ Use disabled to open the printed local address yourself.
 defaultRole 选择默认角色。password 留空则手动输入。填写后会自动填入该角色的
 密码，仍需点击登录。密码以明文保存，分享客户端前请清空。browser 设为 default
 时使用系统默认浏览器，设为 disabled 时请手动打开控制台中显示的本地地址。
+showSrsUI 控制是否显示内置 SRS 音频界面（默认为 false，隐藏）。
 
 请保留随客户端提供的 server-public-key.pem，用于验证服务器身份。
 Keep server-public-key.pem beside config.json. It authenticates the server

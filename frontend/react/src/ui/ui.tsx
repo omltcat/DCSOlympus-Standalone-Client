@@ -1,3 +1,4 @@
+import { isSrsUiEnabled } from "../other/clientfeatures";
 import { useTranslation } from "./language";
 import React, { useEffect, useState } from "react";
 import "./ui.css";
@@ -103,7 +104,9 @@ export function UI() {
             />
             <DrawingMenu open={appState === OlympusState.DRAW} onClose={() => getApp().setState(OlympusState.IDLE)} />
             <AirbaseMenu open={appState === OlympusState.AIRBASE} onClose={() => getApp().setState(OlympusState.IDLE)} />
-            <AudioMenu open={appState === OlympusState.AUDIO} onClose={() => getApp().setState(OlympusState.IDLE)} />
+            {isSrsUiEnabled() && (
+              <AudioMenu open={appState === OlympusState.AUDIO} onClose={() => getApp().setState(OlympusState.IDLE)} />
+            )}
             <GameMasterMenu open={appState === OlympusState.GAME_MASTER} onClose={() => getApp().setState(OlympusState.IDLE)} />
             <UnitExplosionMenu
               open={appState === OlympusState.UNIT_CONTROL && appSubState === UnitControlSubState.UNIT_EXPLOSION_MENU}

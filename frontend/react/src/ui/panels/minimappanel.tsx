@@ -1,3 +1,4 @@
+import { isSrsUiEnabled } from "../../other/clientfeatures";
 import { useTranslation } from "../language";
 import React, { useState, useEffect, useContext } from "react";
 import { zeroAppend } from "../../other/utils";
@@ -63,7 +64,7 @@ export function MiniMapPanel(props: {}) {
       `}
       
     >
-      <RadiosSummaryPanel />
+      {isSrsUiEnabled() && <RadiosSummaryPanel />}
       <CoordinatesPanel />
       <div className={`
         flex h-12 w-full items-center justify-between gap-2 px-3

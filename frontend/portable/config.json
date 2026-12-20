@@ -3,5 +3,6 @@
   "localPort": 3200,
   "defaultRole": "Game master",
   "password": "",
-  "browser": "default"
+  "browser": "default",
+  "showSrsUI": false
 }

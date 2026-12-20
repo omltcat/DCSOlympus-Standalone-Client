@@ -1,3 +1,4 @@
+import { isSrsUiEnabled } from "../../other/clientfeatures";
 import { useTranslation } from "../language";
 import { faCompass } from "@fortawesome/free-regular-svg-icons";
 import { faCamera, faDrawPolygon, faFlag, faObjectGroup, faSkull, faTriangleExclamation, faVolumeHigh, faWifi } from "@fortawesome/free-solid-svg-icons";
@@ -454,7 +455,7 @@ export function Header() {
               />
             )}
           />
-          {import.meta.env.MODE !== "portable" && <OlRoundStateButton
+          {isSrsUiEnabled() && <OlRoundStateButton
             checked={audioState === AudioManagerState.RUNNING}
             onClick={() => {
               audioState === AudioManagerState.RUNNING ? getApp().getAudioManager().stop() : getApp().getAudioManager().start();

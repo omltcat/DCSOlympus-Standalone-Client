@@ -19,9 +19,11 @@ const roles = ["Game master", "Blue commander", "Red commander"];
 const role = roles.find(name => name.toLowerCase() === String(config.defaultRole ?? roles[0]).trim().toLowerCase());
 const password = config.password ?? "";
 const browser = String(config.browser ?? "default").trim().toLowerCase();
+const showSrsUI = config.showSrsUI ?? false;
 if (!role || typeof password !== "string") throw Error("Use Game master, Blue commander or Red commander for defaultRole and a string for password.");
 if (!["default", "chrome", "chromium", "edge", "firefox", "disabled"].includes(browser))
   throw Error("Use default, chrome, chromium, edge, firefox or disabled for browser.");
+if (typeof showSrsUI !== "boolean") throw Error("Use true or false for showSrsUI.");
 if (upstream.protocol !== "tls:" || !/^[a-z0-9.:-]+$/i.test(host) || !remotePort || upstream.username || upstream.password ||
     upstream.search || upstream.hash || !["", "/"].includes(upstream.pathname) || !Number.isInteger(port) || port < 1 || port > 65535)
   throw Error("Use tls://host:port for server and a valid localPort in config.json.");
@@ -46,7 +48,7 @@ for (const unit of ["aircraft", "helicopter", "groundunit", "navyunit"]) {
 }
 const html = fs.readFileSync("public/index.html", "utf8").replace("<head>",
   '<head><meta name="olympus-role" content="' + role + '"><meta name="olympus-maps" content="' + scanMaps() +
-  '" data-folder="' + encodeURIComponent(folder) + '">');
+  '" data-folder="' + encodeURIComponent(folder) + '"><meta name="olympus-srs-ui" content="' + (showSrsUI ? "true" : "false") + '">');
 
 /**
  * The public key replaces CA and DNS authentication. The connection is private

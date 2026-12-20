@@ -1,3 +1,4 @@
+import { isSrsUiEnabled } from "../../other/clientfeatures";
 import { useTranslation } from "../language";
 import React, { MutableRefObject, useCallback, useEffect, useRef, useState } from "react";
 import { Menu } from "./components/menu";
@@ -2529,7 +2530,7 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                                         </>
                                     )}
                                     {/* ============== Audio sink toggle START ============== */}
-                                    {selectedUnits.length === 1 && (
+                                    {isSrsUiEnabled() && selectedUnits.length === 1 && (
                                         <div
                                             className={`
                                               flex content-center

@@ -1,3 +1,4 @@
+import { isSrsUiEnabled } from "../../other/clientfeatures";
 import { useTranslation } from "../language";
 import React, { useState } from "react";
 import { Modal } from "./components/modal";
@@ -12,6 +13,8 @@ export function TrainingModal(props: { open: boolean }) {
   const t = useTranslation();
   const [step, setStep] = useState(0);
   const [markerComponent, setMarkerComponent] = useState(null as number | null);
+  const hideSrsUi = !isSrsUiEnabled();
+  const visibleSteps = [...Array(MAX_STEPS).keys()].map((i) => i + 1).filter((s) => !(hideSrsUi && s === 14));
 
   return (
     <Modal open={props.open} size="lg">
@@ -87,12 +90,14 @@ export function TrainingModal(props: { open: boolean }) {
                     {t("Mission drawings")}
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  <FaLink className="my-auto" />
-                  <div className={`cursor-pointer text-blue-400`} onClick={() => setStep(14)}>
-                    {t("The audio backend")}
+                {!hideSrsUi && (
+                  <div className="flex gap-2">
+                    <FaLink className="my-auto" />
+                    <div className={`cursor-pointer text-blue-400`} onClick={() => setStep(14)}>
+                      {t("The audio backend")}
+                    </div>
                   </div>
-                </div>
+                )}
                 <div className="flex gap-2">
                   <FaLink className="my-auto" />
                   <div className={`cursor-pointer text-blue-400`} onClick={() => setStep(15)}>
@@ -719,7 +724,7 @@ export function TrainingModal(props: { open: boolean }) {
       </>
 
       <>
-        {step === 14 && (
+        {!hideSrsUi && step === 14 && (
           <div
             className={`
               flex flex-col gap-4
@@ -788,7 +793,7 @@ export function TrainingModal(props: { open: boolean }) {
         {step > 0 ? (
           <button
             type="button"
-            onClick={() => setStep(step - 1)}
+            onClick={() => setStep(hideSrsUi && step === 15 ? 13 : step - 1)}
             className={`
               mb-2 me-2 flex content-center items-center gap-2 rounded-sm
               bg-blue-700 px-5 py-2.5 text-sm font-medium text-white
@@ -811,12 +816,12 @@ export function TrainingModal(props: { open: boolean }) {
               sm:flex
             `}
           >
-            {[...Array(MAX_STEPS).keys()].map((i) => (
+            {visibleSteps.map((s) => (
               <div
-                key={i + 1}
+                key={s}
                 className={`
                   h-4 w-4 rounded-full
-                  ${i + 1 === step ? "bg-blue-700 shadow-white" : `
+                  ${s === step ? "bg-blue-700 shadow-white" : `
                     bg-gray-300/10
                   `}
                 `}
@@ -828,7 +833,7 @@ export function TrainingModal(props: { open: boolean }) {
         {step < MAX_STEPS ? (
           <button
             type="button"
-            onClick={() => setStep(step + 1)}
+            onClick={() => setStep(hideSrsUi && step === 13 ? 15 : step + 1)}
             className={`
               mb-2 me-2 flex content-center items-center gap-2 rounded-sm
               bg-blue-700 px-5 py-2.5 text-sm font-medium text-white

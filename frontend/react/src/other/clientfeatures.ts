@@ -1,0 +1,14 @@
+/**
+ * Determine whether built-in SRS audio/radio UI elements should be displayed.
+ * In portable builds this is controlled by `showSrsUI` in `config.json` (injected
+ * via `<meta name="olympus-srs-ui">`, defaulting to `false` when omitted).
+ * In standard web builds, the SRS UI remains enabled by default.
+ *
+ * @returns True when SRS audio UI elements and PTT shortcuts should be enabled.
+ */
+export function isSrsUiEnabled(): boolean {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="olympus-srs-ui"]')?.content;
+  if (meta === "true") return true;
+  if (meta === "false") return false;
+  return import.meta.env.MODE !== "portable";
+}

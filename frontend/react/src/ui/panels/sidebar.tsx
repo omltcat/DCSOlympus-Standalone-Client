@@ -1,3 +1,4 @@
+import { isSrsUiEnabled } from "../../other/clientfeatures";
 import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { OlStateButton } from "../components/olstatebutton";
@@ -63,15 +64,17 @@ export function SideBar() {
             tooltip={t("Hide/show drawing menu")}
             tooltipPosition="side"
           ></OlStateButton>
-          <OlStateButton
-            onClick={() => {
-              getApp().setState(appState !== OlympusState.AUDIO ? OlympusState.AUDIO : OlympusState.IDLE);
-            }}
-            checked={appState === OlympusState.AUDIO}
-            icon={faVolumeHigh}
-            tooltip={t("Hide/show audio menu")}
-            tooltipPosition="side"
-          ></OlStateButton>
+          {isSrsUiEnabled() && (
+            <OlStateButton
+              onClick={() => {
+                getApp().setState(appState !== OlympusState.AUDIO ? OlympusState.AUDIO : OlympusState.IDLE);
+              }}
+              checked={appState === OlympusState.AUDIO}
+              icon={faVolumeHigh}
+              tooltip={t("Hide/show audio menu")}
+              tooltipPosition="side"
+            ></OlStateButton>
+          )}
           {/*}<OlStateButton
             onClick={() => {
               getApp().setState(appState !== OlympusState.JTAC ? OlympusState.JTAC : OlympusState.IDLE);

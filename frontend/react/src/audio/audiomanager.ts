@@ -1,3 +1,4 @@
+import { isSrsUiEnabled } from "../other/clientfeatures";
 import { AudioManagerState, AudioMessageType, BLUE_COMMANDER, GAME_MASTER, OlympusState, RED_COMMANDER } from "../constants/constants";
 import { MicrophoneSource } from "./microphonesource";
 import { RadioSink } from "./radiosink";
@@ -73,20 +74,22 @@ export class AudioManager {
       this.#commandMode = options.commandMode;
     });
 
-    let PTTKeys = ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Dot"];
-    PTTKeys.forEach((key, idx) => {
-      getApp()
-        .getShortcutManager()
-        .addShortcut(`PTT${idx}Active`, {
-          label: `PTT ${idx} active`,
-          keyDownCallback: () => this.getSinks()[idx]?.setPtt(true),
-          keyUpCallback: () => this.getSinks()[idx]?.setPtt(false),
-          code: key,
-          shiftKey: true,
-          ctrlKey: false,
-          altKey: false,
-        });
-    });
+    if (isSrsUiEnabled()) {
+      let PTTKeys = ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Dot"];
+      PTTKeys.forEach((key, idx) => {
+        getApp()
+          .getShortcutManager()
+          .addShortcut(`PTT${idx}Active`, {
+            label: `PTT ${idx} active`,
+            keyDownCallback: () => this.getSinks()[idx]?.setPtt(true),
+            keyUpCallback: () => this.getSinks()[idx]?.setPtt(false),
+            code: key,
+            shiftKey: true,
+            ctrlKey: false,
+            altKey: false,
+          });
+      });
+    }
   }
 
   start() {
