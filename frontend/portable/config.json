@@ -1,8 +1,14 @@
 {
-  "server": "tls://dcs.example.org:4513",
+  "server": "",
+  "accessToken": "",
   "localPort": 3200,
   "defaultRole": "Game master",
   "password": "",
   "browser": "default",
-  "showSrsUI": false
+  "showSrsUI": false,
+  "fiddle": {
+    "enabled": false,
+    "missionPort": 12080,
+    "guiPort": 12081
+  }
 }

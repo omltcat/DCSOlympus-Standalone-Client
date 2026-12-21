@@ -861,5 +861,9 @@
   "Deselect drawing": "取消选择绘图",
   "Return to idle state": "返回待命状态",
   "Hold": "长按",
-  "Drag": "拖动"
+  "Drag": "拖动",
+  "DCS Fiddle proxy (Mission)": "DCS Fiddle 代理（任务环境）",
+  "DCS Fiddle proxy (GUI)": "DCS Fiddle 代理（GUI 环境）",
+  "Fiddle proxy is listening.": "Fiddle 代理正在监听。",
+  "Fiddle proxy is stopped.": "Fiddle 代理已停止。"
 }

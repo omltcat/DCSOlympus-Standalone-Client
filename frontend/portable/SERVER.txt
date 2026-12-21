@@ -15,9 +15,40 @@ client and standard Olympus login.
 Local auto-login is disabled for relayed players. HTTP header SSO is unsupported.
 Built-in SRS is separate. Existing SRS users can keep using their own clients.
 
-Keep frontend/cert/server.key PRIVATE. Back it up with server.crt. Restore
-both after a reinstall. Give players only the clean Olympus Client folder in
+Keep frontend/cert/server.key and frontend/cert/clients.json PRIVATE. Back
+them up with server.crt and restore all three after a reinstall.
+clients.json is intentionally NOT included in this server patch so upgrades
+never overwrite live tokens. Manage Layer-1 client access tokens directly on
+the server (only SHA-256 hashes are stored, and www.js hot-reloads changes on
+new connections without a restart):
+  node frontend\build\manage-clients.cjs add <name> [--fiddle] [--force]
+  node frontend\build\manage-clients.cjs list
+  node frontend\build\manage-clients.cjs revoke <name>
+If clients.json does not exist yet, www.js starts in fail-closed mode and
+rejects all connections until a token is added. Unauthenticated or old clients
+that do not send the hello token frame are rejected before reaching Express.
+Give players only the clean Olympus Client folder in
 Olympus-Players-{{OLYMPUS_VERSION_NUMBER}} with
-the matching server-public-key.pem. No client certificates are required.
+the matching server-public-key.pem and their assigned accessToken. No client
+certificates are required.
+
+Optional patch settings live in olympus-patch.json beside olympus.json (native
+olympus.json does not need changes). This file is not included in the patch.
+Keep it PRIVATE if you set Fiddle credentials. Defaults are shown below:
+  {
+    "fiddle": {
+      "host": "127.0.0.1",
+      "missionPort": 12080,
+      "guiPort": 12081,
+      "username": "",
+      "password": ""
+    }
+  }
+Tokens created with --fiddle are the sole control for arbitrary Fiddle port
+access (other tokens receive HTTP 403). When username/password are set here,
+www.js attaches them server-side to both authorized Fiddle port traffic and
+in-client commands, ignoring any client-supplied Authorization header.
+Proxied requests send X-Forwarded-Host: olympus-proxy so dcs-fiddle-server.lua's
+BYPASS_LOCAL setting does not bypass FIDDLE.AUTH.
 A server upgrade may replace www.js. To roll back, restore your original
 www.js and matching old client. This build does not support HTTP clients.

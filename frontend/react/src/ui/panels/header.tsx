@@ -1,7 +1,7 @@
-import { isSrsUiEnabled } from "../../other/clientfeatures";
+import { isFiddleUiEnabled, isSrsUiEnabled } from "../../other/clientfeatures";
 import { useTranslation } from "../language";
 import { faCompass } from "@fortawesome/free-regular-svg-icons";
-import { faCamera, faDrawPolygon, faFlag, faObjectGroup, faSkull, faTriangleExclamation, faVolumeHigh, faWifi } from "@fortawesome/free-solid-svg-icons";
+import { faCamera, faDesktop, faDrawPolygon, faFlag, faObjectGroup, faSkull, faTerminal, faTriangleExclamation, faVolumeHigh, faWifi } from "@fortawesome/free-solid-svg-icons";
 import React, { useEffect, useRef, useState } from "react";
 import { FaCheck, FaRedo, FaSpinner } from "react-icons/fa";
 import { FaChevronLeft, FaChevronRight, FaFloppyDisk } from "react-icons/fa6";
@@ -112,6 +112,13 @@ export function Header() {
   const [isDevVersion, setIsDevVersion] = useState(false);
   const [enabledCommandModes, setEnabledCommandModes] = useState([] as string[]);
   const [loadingNewCommandMode, setLoadingNewCommandMode] = useState(false);
+  const fiddleUiEnabled = isFiddleUiEnabled();
+  const [fiddleStatus, setFiddleStatus] = useState({
+    allowed: false,
+    mission: { running: false, port: 12080, error: null as string | null },
+    gui: { running: false, port: 12081, error: null as string | null },
+  });
+  const [fiddlePending, setFiddlePending] = useState({ mission: false, gui: false });
 
   const unitViewTypesFilter = {
     aircraft: olButtonsVisibilityAircraft,
@@ -132,12 +139,23 @@ export function Header() {
       setMapSource(source);
       setLocalAvailable(getApp().getMap().hasLocalTerrain());
     });
+    const refreshFiddleStatus = () => {
+      if (!fiddleUiEnabled) return;
+      fetch("/client/fiddle")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && data.mission && data.gui) setFiddleStatus(data);
+        })
+        .catch(() => {});
+    };
+
     ConfigLoadedEvent.on((config: OlympusConfig) => {
       // Timeout needed to make sure the map configuration has updated
       window.setTimeout(() => {
         var sources = Object.keys(getApp().getMap().getMirrors()).concat(getApp().getMap().getLayers());
         setMapSources(sources);
       }, 200);
+      refreshFiddleStatus();
     });
     CommandModeOptionsChangedEvent.on((commandModeOptions) => {
       setCommandModeOptions(commandModeOptions);
@@ -147,6 +165,8 @@ export function Header() {
     SessionDataSavedEvent.on(() => setSavingSessionData(false));
     EnabledCommandModesChangedEvent.on((enabledCommandModes) => setEnabledCommandModes(enabledCommandModes));
     AudioManagerStateChangedEvent.on((state) => setAudioState(state as AudioManagerState));
+
+    refreshFiddleStatus();
 
     // Portable clients display their bundled version without polling GitHub.
     if (import.meta.env.MODE === "portable") return;
@@ -209,6 +229,26 @@ export function Header() {
 
     sr < 1 && !scrolledRight && setScrolledRight(true);
     sr > 1 && scrolledRight && setScrolledRight(false);
+  }
+
+  /**
+   * Toggle one local portable-client DCS Fiddle proxy listener on or off.
+   * @param target Target DCS Lua environment port to toggle ("mission" or "gui").
+   */
+  function toggleFiddleProxy(target: "mission" | "gui") {
+    if (fiddlePending[target]) return;
+    setFiddlePending((prev) => ({ ...prev, [target]: true }));
+    fetch("/client/fiddle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target, enabled: !fiddleStatus[target].running }),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => null);
+        if (data && data.mission && data.gui) setFiddleStatus(data);
+      })
+      .catch(() => {})
+      .finally(() => setFiddlePending((prev) => ({ ...prev, [target]: false })));
   }
 
   function unitTypeFilterClickHandler(event: MouseEvent, entryName: string) {
@@ -481,6 +521,54 @@ export function Header() {
             )}
             icon={faVolumeHigh}
           />}
+          {fiddleUiEnabled && fiddleStatus.allowed && (
+            <>
+              <OlRoundStateButton
+                checked={fiddleStatus.mission.running}
+                onClick={() => toggleFiddleProxy("mission")}
+                className={
+                  !fiddleStatus.mission.running && fiddleStatus.mission.error
+                    ? `!border-amber-500 !text-amber-400`
+                    : ""
+                }
+                tooltip={() => (
+                  <OlExpandingTooltip
+                    title={t("DCS Fiddle proxy (Mission)")}
+                    content={
+                      <>
+                        <p>{`127.0.0.1:${fiddleStatus.mission.port}`}</p>
+                        <p>{fiddleStatus.mission.running ? t("Fiddle proxy is listening.") : t("Fiddle proxy is stopped.")}</p>
+                        {fiddleStatus.mission.error && <p className="text-amber-400">{fiddleStatus.mission.error}</p>}
+                      </>
+                    }
+                  />
+                )}
+                icon={faTerminal}
+              />
+              <OlRoundStateButton
+                checked={fiddleStatus.gui.running}
+                onClick={() => toggleFiddleProxy("gui")}
+                className={
+                  !fiddleStatus.gui.running && fiddleStatus.gui.error
+                    ? `!border-amber-500 !text-amber-400`
+                    : ""
+                }
+                tooltip={() => (
+                  <OlExpandingTooltip
+                    title={t("DCS Fiddle proxy (GUI)")}
+                    content={
+                      <>
+                        <p>{`127.0.0.1:${fiddleStatus.gui.port}`}</p>
+                        <p>{fiddleStatus.gui.running ? t("Fiddle proxy is listening.") : t("Fiddle proxy is stopped.")}</p>
+                        {fiddleStatus.gui.error && <p className="text-amber-400">{fiddleStatus.gui.error}</p>}
+                      </>
+                    }
+                  />
+                )}
+                icon={faDesktop}
+              />
+            </>
+          )}
         </div>
         <div className={`h-8 w-0 border-l-[2px] border-gray-700`}></div>
         <div className={`flex h-fit flex-row items-center justify-start gap-1`}>

@@ -16,9 +16,10 @@ npm ci --prefix frontend/portable/runtime --ignore-scripts
 ```
 
 For an existing deployment, restore the matching `server.key` and `server.crt`
-to `build/Olympus-TCP-Server-<version>/frontend/cert/` from your private backup (where `<version>` matches `version.json`).
-Keep this backup outside the build directory. Each deployed client trusts
-the public key derived from this pair.
+to `build/Olympus-TCP-Server-<version>/frontend/cert/` from your private backup
+(where `<version>` matches `version.json`). Keep this backup outside the build
+directory. Each deployed client trusts the public key derived from this pair and
+presents a Layer-1 `accessToken` configured on the server.
 
 Only for a new deployment, install OpenSSL and create the identity once.
 
@@ -26,9 +27,10 @@ Only for a new deployment, install OpenSSL and create the identity once.
 node frontend/portable/prepare-server.mjs --initialize
 ```
 
-To preconfigure a player distribution, put the server URL on one line in
-`build/client-deps/player-server.txt`, for example `tls://dcs.example.org:4513`.
-This file stays local. Keep the tracked config template free of credentials.
+Layer-1 client access tokens (`frontend/cert/clients.json`) are created and
+managed directly on the server with `frontend/build/manage-clients.cjs` (see
+`SERVER.txt`). `clients.json` is intentionally not included in the packaged
+server patch so upgrades never overwrite live tokens.
 
 ## Build and run
 

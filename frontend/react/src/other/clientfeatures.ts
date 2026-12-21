@@ -12,3 +12,14 @@ export function isSrsUiEnabled(): boolean {
   if (meta === "false") return false;
   return import.meta.env.MODE !== "portable";
 }
+
+/**
+ * Determine whether the local DCS Fiddle proxy toggle should be shown in the header.
+ * Only enabled in portable builds when `fiddle.enabled` is true in `config.json`
+ * (injected via `<meta name="olympus-fiddle-ui">`).
+ *
+ * @returns True when the Fiddle proxy toggle button should be displayed.
+ */
+export function isFiddleUiEnabled(): boolean {
+  return document.querySelector<HTMLMetaElement>('meta[name="olympus-fiddle-ui"]')?.content === "true";
+}

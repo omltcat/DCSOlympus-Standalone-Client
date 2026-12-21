@@ -2,6 +2,12 @@
 // adapters know the HTTP routes. Payloads, including binary deltas, stay byte-for-byte intact.
 "use strict";
 const protocol = "olympus/1";
+/** Control frame sent before any Olympus operation to authenticate the TLS stream. */
+const helloOp = "hello";
+/** Control operation forwarding external local-port DCS Fiddle traffic (requires --fiddle token). */
+const fiddleOp = "fiddle";
+/** Control operation forwarding client-program-originated Fiddle commands (allowed for all clients). */
+const clientFiddleOp = "clientFiddle";
 const limit = 64 * 1024 * 1024;
 const operations = new Map([
   ["config", ["GET", "/resources/config"]],
@@ -135,4 +141,4 @@ async function collect(stream) {
   return Buffer.concat(chunks, size);
 }
 
-module.exports = { protocol, identify, destination, send, listen, collect };
+module.exports = { protocol, helloOp, fiddleOp, clientFiddleOp, identify, destination, send, listen, collect };

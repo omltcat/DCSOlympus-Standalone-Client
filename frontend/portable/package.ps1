@@ -46,13 +46,6 @@ foreach ($file in 'config.json','server.mjs','olympus-wire.cjs','maps.mjs','Star
 $utf8NoBom = [Text.UTF8Encoding]::new($false)
 $readmeText = [IO.File]::ReadAllText("$PWD/$out/README.txt", $utf8NoBom).Replace('{{OLYMPUS_VERSION_NUMBER}}', $version)
 [IO.File]::WriteAllText("$PWD/$out/README.txt", $readmeText, $utf8NoBom)
-# Only the server address can be customized in the player distribution.
-if (Test-Path 'build/client-deps/player-server.txt') {
-  $defaults = Get-Content "$out/config.json" -Raw | ConvertFrom-Json
-  $defaults.server = (Get-Content 'build/client-deps/player-server.txt' -Raw).Trim()
-  $json = $defaults | ConvertTo-Json
-  [IO.File]::WriteAllText("$PWD/$out/config.json", $json, [Text.UTF8Encoding]::new($false))
-}
 Copy-Item "databases/units/*database.json" "$out/units"
 $font = "$deps/@fontsource-variable/inter"
 Copy-Item "$font/LICENSE" "$out/public/fonts/LICENSE.txt"
