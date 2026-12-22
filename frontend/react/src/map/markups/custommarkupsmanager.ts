@@ -1,4 +1,5 @@
 import { LatLng, LayerGroup, LeafletMouseEvent } from "leaflet";
+import type { Unit } from "../../unit/unit";
 import { BLUE_COMMANDER, DrawSubState, OlympusState, RED_COMMANDER } from "../../constants/constants";
 import {
   AppStateChangedEvent,
@@ -24,6 +25,7 @@ import {
 type RememberedShapeStyle = Pick<MarkupSpec, "coalition" | "color" | "fillColor" | "lineType" | "fontSize">;
 
 const LAST_STYLES_STORAGE_KEY = "olympus-custom-markup-styles";
+const ENGAGEMENT_AREA_RADIUS_SCALE = 1.02;
 const VALID_SHAPES: MarkupShape[] = ["line", "arrow", "circle", "polygon", "text"];
 
 /**
@@ -446,27 +448,12 @@ export class CustomMarkupsManager {
   }
 
   /**
-   * Convert the finished placement preview into a temporary unsaved CustomMarkup
-   * and enter the exact same EDIT_MARKUP mode (with drag handles / draggable text)
-   * used for existing DCS drawings.
+   * Mount a temporary unsaved CustomMarkup and open it in the shared EDIT_MARKUP mode
+   * with drag handles / draggable text without sending anything to DCS yet.
+   * @param draftRecord Initial unsaved drawing specification (id must be 0).
    */
-  #enterNewEditMode(): void {
-    if (!this.#draftShape) return;
-    const shape = this.#draftShape;
-    const draftRecord: MarkupRecord = {
-      id: 0,
-      shape,
-      coalition: this.#draftStyle.coalition,
-      name: this.#draftStyle.name,
-      points: this.#draftPoints.slice(),
-      color: [...this.#draftStyle.color] as MarkupRgba,
-      fillColor: [...this.#draftStyle.fillColor] as MarkupRgba,
-      lineType: this.#draftStyle.lineType,
-      ...(shape === "circle" ? { radius: Math.max(50, this.#draftRadius || 1000) } : {}),
-      ...(shape === "text" ? { text: this.#draftStyle.text ?? "Label", fontSize: this.#draftStyle.fontSize ?? 16 } : {}),
-    };
-
-    // Clear placement state without firing a premature NO_SUBSTATE transition.
+  #openUnsavedMarkupForEdit(draftRecord: MarkupRecord): void {
+    // Clear any prior placement state without firing a premature NO_SUBSTATE transition.
     this.#draftShape = null;
     this.#draftPlacing = false;
     this.#draftPoints = [];
@@ -491,6 +478,116 @@ export class CustomMarkupsManager {
     getApp().setState(OlympusState.DRAW, DrawSubState.EDIT_MARKUP);
     CustomMarkupSelectedEvent.dispatch(0);
     CustomMarkupsChangedEvent.dispatch();
+  }
+
+  /**
+   * Generate a unique label by appending ` #N` when the base label is already in use.
+   * @param baseLabel Desired starting label text.
+   * @returns Label guaranteed not to collide with existing live markups.
+   */
+  #makeUniqueLabel(baseLabel: string): string {
+    const trimmed = baseLabel.trim() || "Engagement area";
+    const existingNames = new Set<string>();
+    for (const markup of this.#markups.values()) {
+      const name = markup.getData().name.trim();
+      if (name) existingNames.add(name);
+    }
+    if (!existingNames.has(trimmed)) return trimmed;
+    let n = 2;
+    while (existingNames.has(`${trimmed} #${n}`)) n++;
+    return `${trimmed} #${n}`;
+  }
+
+  /**
+   * Compute the engagement range circle matching Olympus's displayed range ring for the selection.
+   * Returns null if custom drawings are disabled, multiple groups are selected, or range is 0.
+   * @param units Currently selected units.
+   * @returns Circle center, radius in meters, unit coalition, and default label — or null.
+   */
+  getEngagementAreaForUnits(units: Unit[]): { center: MarkupPoint; radius: number; unitCoalition: string; baseLabel: string } | null {
+    if (!this.#enabled || units.length === 0) return null;
+    if (units.length > 1) {
+      const firstGroup = units[0].getGroup();
+      if (!firstGroup || !units.every((u) => u.getGroup() === firstGroup)) return null;
+    }
+    const leader = units[0].getGroupLeader() ?? units[0];
+    const groupUnits = [leader, ...leader.getGroupMembers()].filter((u) => u.getAlive());
+    let maxRange = 0;
+    let maxRangeUnit: Unit | null = null;
+    for (const u of groupUnits) {
+      const r = u.getBlueprint()?.engagementRange ?? 0;
+      if (r > maxRange) {
+        maxRange = r;
+        maxRangeUnit = u;
+      }
+    }
+    if (maxRange <= 0) return null;
+    const pos = leader.getPosition();
+    const baseLabel = maxRangeUnit?.getBlueprint()?.label || leader.getBlueprint()?.label || leader.getName() || "Engagement area";
+    return {
+      center: { lat: pos.lat, lng: pos.lng },
+      // Add a small margin so the markup border sits just outside Olympus's dashed range ring.
+      radius: Math.round(maxRange * ENGAGEMENT_AREA_RADIUS_SCALE),
+      unitCoalition: leader.getCoalition(),
+      baseLabel,
+    };
+  }
+
+  /**
+   * Create an unsaved engagement-area circle matching a unit/group's engagement ring and open
+   * it directly in Edit Mode inside the Drawing menu. Reuses saved circle settings from
+   * localStorage, overriding only the RGB color to match the unit's side.
+   * @param info Engagement ring parameters returned by `getEngagementAreaForUnits`.
+   */
+  startCircleEditFromUnit(info: { center: MarkupPoint; radius: number; unitCoalition: string; baseLabel: string }): void {
+    this.selectMarkup(null);
+    this.#lastError = null;
+    const saved = loadRememberedStyles().circle;
+    const sideRgb: [number, number, number] =
+      info.unitCoalition === "red"
+        ? [1, 0, 0]
+        : info.unitCoalition === "blue"
+          ? [0, 0.3, 0.8]
+          : [1, 1, 1];
+    const strokeAlpha = saved ? saved.color[3] : 1;
+    const fillAlpha = saved ? saved.fillColor[3] : 0.2;
+    const coalition: MarkupCoalition =
+      saved && this.isMarkupAllowedForRole(saved.coalition) ? saved.coalition : -1;
+    const draftRecord: MarkupRecord = {
+      id: 0,
+      shape: "circle",
+      coalition,
+      name: this.#makeUniqueLabel(info.baseLabel),
+      points: [{ lat: info.center.lat, lng: info.center.lng }],
+      radius: Math.max(50, info.radius),
+      color: [sideRgb[0], sideRgb[1], sideRgb[2], strokeAlpha],
+      fillColor: [sideRgb[0], sideRgb[1], sideRgb[2], fillAlpha],
+      lineType: saved ? saved.lineType : 1,
+    };
+    this.#openUnsavedMarkupForEdit(draftRecord);
+  }
+
+  /**
+   * Convert the finished placement preview into a temporary unsaved CustomMarkup
+   * and enter the exact same EDIT_MARKUP mode (with drag handles / draggable text)
+   * used for existing DCS drawings.
+   */
+  #enterNewEditMode(): void {
+    if (!this.#draftShape) return;
+    const shape = this.#draftShape;
+    const draftRecord: MarkupRecord = {
+      id: 0,
+      shape,
+      coalition: this.#draftStyle.coalition,
+      name: this.#draftStyle.name,
+      points: this.#draftPoints.slice(),
+      color: [...this.#draftStyle.color] as MarkupRgba,
+      fillColor: [...this.#draftStyle.fillColor] as MarkupRgba,
+      lineType: this.#draftStyle.lineType,
+      ...(shape === "circle" ? { radius: Math.max(50, this.#draftRadius || 1000) } : {}),
+      ...(shape === "text" ? { text: this.#draftStyle.text ?? "Label", fontSize: this.#draftStyle.fontSize ?? 16 } : {}),
+    };
+    this.#openUnsavedMarkupForEdit(draftRecord);
   }
 
   /**

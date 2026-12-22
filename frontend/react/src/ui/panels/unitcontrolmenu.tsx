@@ -66,6 +66,7 @@ import { OlFrequencyInput } from "../components/olfrequencyinput";
 import { UnitSink } from "../../audio/unitsink";
 import { AudioManagerStateChangedEvent, SelectedUnitsChangedEvent, SelectionClearedEvent, UnitsUpdatedEvent } from "../../events";
 import { faCog, IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { faCircle } from "@fortawesome/free-regular-svg-icons";
 import { OlExpandingTooltip } from "../components/olexpandingtooltip";
 import { OlLocation } from "../components/ollocation";
 import { OlStateButton } from "../components/olstatebutton";
@@ -806,6 +807,23 @@ export function UnitControlMenu(props: { open: boolean; onClose: () => void }) {
                             </div>
                         </div>
                         {/* ============== Units list END ============== */}
+                        {!showRadioSettings && !showAdvancedSettings && (() => {
+                            const customMarkupsManager = getApp()?.getCustomMarkupsManager();
+                            const engagementAreaInfo = customMarkupsManager?.getEngagementAreaForUnits(selectedUnits) ?? null;
+                            if (!customMarkupsManager || !engagementAreaInfo) return null;
+                            return (
+                                <div className="px-5 pt-3">
+                                    <button
+                                        type="button"
+                                        className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-500 p-2 text-sm text-white hover:bg-white/10"
+                                        onClick={() => customMarkupsManager.startCircleEditFromUnit(engagementAreaInfo)}
+                                    >
+                                        <FontAwesomeIcon icon={faCircle} />
+                                        <span>{t("Draw engagement area to F10 map")}</span>
+                                    </button>
+                                </div>
+                            );
+                        })()}
                         {/* ============== Unit basic options START ============== */}
                         <>
                             {!showRadioSettings && !showAdvancedSettings && (
