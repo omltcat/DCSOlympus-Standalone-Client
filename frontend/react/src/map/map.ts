@@ -973,7 +973,15 @@ export class Map extends L.Map {
       console.log(`Context action:`);
       console.log(this.#contextAction);
     } else if (state === OlympusState.DRAW) {
-      if (subState === DrawSubState.DRAW_CIRCLE || subState === DrawSubState.DRAW_POLYGON) this.getContainer().classList.add(`plus-cursor`);
+      if (
+        subState === DrawSubState.DRAW_CIRCLE ||
+        subState === DrawSubState.DRAW_POLYGON ||
+        subState === DrawSubState.DRAW_MARKUP_LINE ||
+        subState === DrawSubState.DRAW_MARKUP_ARROW ||
+        subState === DrawSubState.DRAW_MARKUP_CIRCLE ||
+        subState === DrawSubState.DRAW_MARKUP_POLYGON ||
+        subState === DrawSubState.DRAW_MARKUP_TEXT
+      ) this.getContainer().classList.add(`plus-cursor`);
     } else if (state === OlympusState.MEASURE) {
       this.getContainer().classList.add(`measure-cursor`);
     }
@@ -1117,7 +1125,9 @@ export class Map extends L.Map {
         }
       }
     } else if (getApp().getState() === OlympusState.DRAW) {
-      getApp().getCoalitionAreasManager().onLeftShortClick(e);
+      if (!getApp().getCustomMarkupsManager()?.onLeftShortClick(e)) {
+        getApp().getCoalitionAreasManager().onLeftShortClick(e);
+      }
     } else if (getApp().getState() === OlympusState.JTAC) {
       // TODO less redundant way to do this
       if (getApp().getSubState() === JTACSubState.SELECT_TARGET) {
@@ -1240,7 +1250,9 @@ export class Map extends L.Map {
     this.setPasteEnabled(false);
 
     if (getApp().getState() === OlympusState.DRAW) {
-      getApp().getCoalitionAreasManager().onDoubleClick(e);
+      if (!getApp().getCustomMarkupsManager()?.onDoubleClick()) {
+        getApp().getCoalitionAreasManager().onDoubleClick(e);
+      }
     } else {
       if (getApp().getSubState() === NO_SUBSTATE) getApp().setState(OlympusState.IDLE);
       else {
@@ -1264,6 +1276,8 @@ export class Map extends L.Map {
       if (getApp().getState() === OlympusState.SPAWN) {
         if (this.#currentSpawnMarker) this.#currentSpawnMarker.setLatLng(e.latlng);
         if (this.#currentEffectMarker) this.#currentEffectMarker.setLatLng(e.latlng);
+      } else if (getApp().getState() === OlympusState.DRAW) {
+        getApp().getCustomMarkupsManager()?.onMouseMove(e);
       } else if (getApp().getState() === OlympusState.MEASURE) {
         //if (this.#debounceTimeout === null) {
         this.#measures[this.#measures.length - 1]?.onMouseMove(e.latlng);

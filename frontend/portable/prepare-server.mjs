@@ -42,6 +42,8 @@ function copyWithVersion(sourcePath, destPath) {
 copyWithVersion(join(import.meta.dirname, "www.cjs"), join(code, "www.js"));
 copyFileSync(join(import.meta.dirname, "olympus-wire.cjs"), join(code, "olympus-wire.cjs"));
 copyFileSync(join(import.meta.dirname, "manage-clients.cjs"), join(code, "manage-clients.cjs"));
+copyFileSync(join(import.meta.dirname, "markups-server.cjs"), join(code, "markups-server.cjs"));
+copyFileSync(join(import.meta.dirname, "olympus-markups.lua"), join(code, "olympus-markups.lua"));
 copyWithVersion(join(import.meta.dirname, "SERVER.txt"), join(server, "SERVER.txt"));
 // Export only the verification key to the clean client staging area.
 const staging = join(root, "client-deps/server-public-key.pem");

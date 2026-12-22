@@ -397,6 +397,12 @@ export enum DrawSubState {
   DRAW_POLYGON = "Polygon",
   DRAW_CIRCLE = "Circle",
   EDIT = "Edit",
+  DRAW_MARKUP_LINE = "Markup Line",
+  DRAW_MARKUP_ARROW = "Markup Arrow",
+  DRAW_MARKUP_CIRCLE = "Markup Circle",
+  DRAW_MARKUP_POLYGON = "Markup Polygon",
+  DRAW_MARKUP_TEXT = "Markup Text",
+  EDIT_MARKUP = "Edit Markup",
 }
 
 export enum JTACSubState {

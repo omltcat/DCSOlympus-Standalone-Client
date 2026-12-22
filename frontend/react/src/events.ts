@@ -962,3 +962,22 @@ export class CustomLoadoutsUpdatedEvent {
         if (DEBUG) console.log(`Event ${this.name} dispatched`);
     }
 }
+
+export class CustomMarkupsChangedEvent extends BaseOlympusEvent {}
+
+export class CustomMarkupSelectedEvent {
+    static on(callback: (markupId: number | null) => void, singleShot = false) {
+        document.addEventListener(
+            this.name,
+            (ev: CustomEventInit) => {
+                callback(ev.detail.markupId);
+            },
+            { once: singleShot }
+        );
+    }
+
+    static dispatch(markupId: number | null) {
+        document.dispatchEvent(new CustomEvent(this.name, { detail: { markupId } }));
+        if (DEBUG) console.log(`Event ${this.name} dispatched`);
+    }
+}

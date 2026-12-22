@@ -71,7 +71,8 @@ for (const unit of ["aircraft", "helicopter", "groundunit", "navyunit"]) {
 const html = fs.readFileSync("public/index.html", "utf8").replace("<head>",
   '<head><meta name="olympus-role" content="' + role + '"><meta name="olympus-maps" content="' + scanMaps() +
   '" data-folder="' + encodeURIComponent(folder) + '"><meta name="olympus-srs-ui" content="' + (showSrsUI ? "true" : "false") +
-  '"><meta name="olympus-fiddle-ui" content="' + (fiddle.enabled ? "true" : "false") + '">');
+  '"><meta name="olympus-fiddle-ui" content="' + (fiddle.enabled ? "true" : "false") +
+  '"><meta name="olympus-custom-drawings" content="true">');
 
 /**
  * The public key replaces CA and DNS authentication. The connection is private
@@ -100,6 +101,23 @@ let connection;
 let serial = 0;
 let serverAllowsFiddle = false;
 let serverFiddleKnown = false;
+const markupSseClients = new Set();
+
+/**
+ * Push a JSON Custom drawings state event to every open local SSE browser tab.
+ * @param {Buffer} payload UTF-8 JSON bytes received from the server over OLY1.
+ */
+function broadcastMarkupsEvent(payload) {
+  const frame = `data: ${payload.toString("utf8")}\n\n`;
+  for (const res of markupSseClients) {
+    if (res.destroyed || res.writableEnded) {
+      markupSseClients.delete(res);
+      continue;
+    }
+    try { res.write(frame); }
+    catch { markupSseClients.delete(res); }
+  }
+}
 
 /**
  * Share one authenticated connection across concurrent polls. When it fails, fail
@@ -127,7 +145,7 @@ function connect() {
       // Authenticate the TLS stream with the Layer-1 access token before forwarding any poll.
       let authenticated = false;
       const helloId = ++serial;
-      wire.listen(socket, ({ id, status, type, roles, cors, fiddle: fiddleAllowed }, body) => {
+      wire.listen(socket, ({ id, op, status, type, roles, cors, fiddle: fiddleAllowed }, body) => {
         if (!authenticated) {
           if (id !== helloId) {
             socket.destroy(Error("Unexpected server response before authentication"));
@@ -146,6 +164,10 @@ function connect() {
           } else {
             socket.destroy(Error("Olympus authentication failed (status " + status + ")."));
           }
+          return;
+        }
+        if (id === 0 && op === wire.markupsEventOp) {
+          broadcastMarkupsEvent(body);
           return;
         }
         const res = pending.get(id);
@@ -213,6 +235,24 @@ function serve(req, res) {
   if (url === "/client/fiddle" && req.method === "POST") {
     return handleSetFiddleStatus(req, res);
   }
+  if (url === "/client/markups/events" && req.method === "GET") {
+    return handleMarkupsEvents(res);
+  }
+  if (url === "/client/markups" && req.method === "GET") {
+    return forwardMarkups(req, res, "get");
+  }
+  if (url === "/client/markups" && req.method === "POST") {
+    return forwardMarkups(req, res, "create");
+  }
+  if (url === "/client/markups" && req.method === "PUT") {
+    return forwardMarkups(req, res, "update");
+  }
+  if (url === "/client/markups" && req.method === "DELETE") {
+    return forwardMarkups(req, res, "delete");
+  }
+  if (url === "/client/markups/load-last" && req.method === "POST") {
+    return forwardMarkups(req, res, "loadLast");
+  }
   // Client-program-originated Fiddle routes work for all authenticated clients regardless of local port state or --fiddle flag.
   if (url.startsWith("/client/fiddle/mission/") || url.startsWith("/client/fiddle/gui/")) {
     const target = url.startsWith("/client/fiddle/mission/") ? "mission" : "gui";
@@ -272,6 +312,69 @@ function findBrowser(choice) {
   }
   return process.env.PATH.split(path.delimiter).filter(dir => path.isAbsolute(dir))
     .map(dir => path.join(dir, exe)).find(file => fs.existsSync(file));
+}
+
+/**
+ * Open a local Server-Sent Events stream for real-time Custom drawings updates.
+ * Ensures the shared TLS connection is active so server push events can arrive immediately.
+ * @param {http.ServerResponse} res Local same-origin SSE response.
+ */
+function handleMarkupsEvents(res) {
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-store",
+    Connection: "keep-alive"
+  });
+  res.write(": connected\n\n");
+  markupSseClients.add(res);
+  const heartbeat = setInterval(() => {
+    if (res.destroyed || res.writableEnded) {
+      clearInterval(heartbeat);
+      markupSseClients.delete(res);
+      return;
+    }
+    try { res.write(": ping\n\n"); }
+    catch {
+      clearInterval(heartbeat);
+      markupSseClients.delete(res);
+    }
+  }, 25000);
+  heartbeat.unref();
+  res.once("close", () => {
+    clearInterval(heartbeat);
+    markupSseClients.delete(res);
+  });
+  connect().catch(() => { /* Retried on next client request or reconnect. */ });
+}
+
+/**
+ * Forward a same-origin Custom drawings action over the authenticated OLY1 TLS stream.
+ * @param {http.IncomingMessage} req Local browser request.
+ * @param {http.ServerResponse} res Local browser response.
+ * @param {"get" | "create" | "update" | "delete" | "loadLast"} action Server markups action.
+ * @returns {Promise<void>} Settles after dispatch or connection failure.
+ */
+async function forwardMarkups(req, res, action) {
+  try {
+    const body = action === "get" ? Buffer.alloc(0) : await wire.collect(req);
+    const { socket, pending } = await connect();
+    if (res.destroyed) return;
+    if (pending.size >= 128) return res.writeHead(503).end();
+    const id = ++serial;
+    const timer = setTimeout(() => {
+      if (pending.delete(id)) res.writeHead(504).end();
+    }, 35000);
+    res.once("close", () => {
+      clearTimeout(timer);
+      pending.delete(id);
+    });
+    pending.set(id, res);
+    wire.send(socket, { id, op: wire.markupsOp, action }, body);
+  } catch {
+    if (!res.destroyed) {
+      res.writeHead(502, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Cannot reach Olympus server" }));
+    }
+  }
 }
 
 /**

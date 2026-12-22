@@ -21,7 +21,7 @@ import { WeaponsManager } from "./weapon/weaponsmanager";
 import { ServerManager } from "./server/servermanager";
 import { AudioManager } from "./audio/audiomanager";
 
-import { GAME_MASTER, LoginSubState, MAP_OPTIONS_DEFAULTS, NO_SUBSTATE, OlympusState, OlympusSubState, WarningSubstate } from "./constants/constants";
+import { DrawSubState, GAME_MASTER, LoginSubState, MAP_OPTIONS_DEFAULTS, NO_SUBSTATE, OlympusState, OlympusSubState, WarningSubstate } from "./constants/constants";
 import { AdminPasswordChangedEvent, AppStateChangedEvent, AudioOptionsChangedEvent, ConfigLoadedEvent, InfoPopupEvent, MapOptionsChangedEvent, SelectedUnitsChangedEvent, ShortcutsChangedEvent } from "./events";
 import { OlympusConfig } from "./interfaces";
 import { SessionDataManager } from "./sessiondata";
@@ -29,6 +29,7 @@ import { ControllerManager } from "./controllers/controllermanager";
 import { AWACSController } from "./controllers/awacs";
 import { CoalitionAreasManager } from "./map/coalitionarea/coalitionareamanager";
 import { DrawingsManager } from "./map/drawings/drawingsmanager";
+import { CustomMarkupsManager } from "./map/markups/custommarkupsmanager";
 
 export var VERSION = "{{OLYMPUS_VERSION_NUMBER}}";
 export var IP = window.location.toString();
@@ -55,6 +56,7 @@ export class OlympusApp {
   #controllerManager: ControllerManager;
   #coalitionAreasManager: CoalitionAreasManager;
   #drawingsManager: DrawingsManager;
+  #customMarkupsManager: CustomMarkupsManager;
   //#pluginsManager: // TODO
 
   #adminPassword: string = "";
@@ -110,6 +112,10 @@ export class OlympusApp {
     return this.#coalitionAreasManager;
   }
 
+  getCustomMarkupsManager() {
+    return this.#customMarkupsManager;
+  }
+
   getDrawingsManager() {
     return this.#drawingsManager;
   }
@@ -135,6 +141,7 @@ export class OlympusApp {
     this.#controllerManager = new ControllerManager();
     this.#coalitionAreasManager = new CoalitionAreasManager();
     this.#drawingsManager = new DrawingsManager();
+    this.#customMarkupsManager = new CustomMarkupsManager();
 
     /* Load the config file from the server */
     const configRequest = new Request("./resources/config", {
@@ -201,6 +208,15 @@ export class OlympusApp {
     this.#shortcutManager?.addShortcut("idle", {
       label: "Deselect all",
       keyUpCallback: (ev: KeyboardEvent) => {
+        if (this.getState() === OlympusState.DRAW) {
+          if (this.#customMarkupsManager?.handleEscape()) return;
+          if (this.getSubState() !== DrawSubState.NO_SUBSTATE) {
+            this.#coalitionAreasManager?.setSelectedArea(null);
+            this.#customMarkupsManager?.selectMarkup(null);
+            this.setState(OlympusState.DRAW, DrawSubState.NO_SUBSTATE);
+            return;
+          }
+        }
         this.setState(OlympusState.IDLE);
       },
       code: "Escape",

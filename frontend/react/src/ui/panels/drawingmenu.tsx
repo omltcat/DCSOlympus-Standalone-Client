@@ -20,6 +20,7 @@ import { deepCopyTable } from "../../other/utils";
 import { DCSDrawing, DCSDrawingsContainer, DCSEmptyLayer } from "../../map/drawings/drawingsmanager";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { OlSearchBar } from "../components/olsearchbar";
+import { CustomDrawingEditor, CustomDrawingsListSection } from "./components/customdrawingssection";
 
 export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
   const t = useTranslation();
@@ -194,6 +195,8 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
       showBackButton={appSubState !== DrawSubState.NO_SUBSTATE}
       onBack={() => {
         getApp().getCoalitionAreasManager().setSelectedArea(null);
+        getApp().getCustomMarkupsManager()?.cancelDraft();
+        getApp().getCustomMarkupsManager()?.selectMarkup(null);
         getApp().setState(OlympusState.DRAW, DrawSubState.NO_SUBSTATE);
       }}
       wiki={() => {
@@ -306,6 +309,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
             </div>
 
             <div>
+              <CustomDrawingsListSection />
               <div className="flex flex-col gap-2 p-6">
                 <div
                   className={`flex flex-row items-center text-sm text-gray-400`}
@@ -368,6 +372,7 @@ export function DrawingMenu(props: { open: boolean; onClose: () => void }) {
         )}
       </>
       <div>
+        <CustomDrawingEditor />
         {activeCoalitionArea !== null && (
           <div className={`flex flex-col gap-4 py-4`}>
             <div

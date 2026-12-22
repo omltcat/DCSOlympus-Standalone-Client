@@ -23,3 +23,13 @@ export function isSrsUiEnabled(): boolean {
 export function isFiddleUiEnabled(): boolean {
   return document.querySelector<HTMLMetaElement>('meta[name="olympus-fiddle-ui"]')?.content === "true";
 }
+
+/**
+ * Determine whether synchronized Custom drawings (DCS F10 markups) are available.
+ * Enabled automatically in portable builds (injected via `<meta name="olympus-custom-drawings">`).
+ *
+ * @returns True when the Custom drawings section should be shown in the Drawing menu.
+ */
+export function isCustomDrawingsEnabled(): boolean {
+  return document.querySelector<HTMLMetaElement>('meta[name="olympus-custom-drawings"]')?.content === "true";
+}

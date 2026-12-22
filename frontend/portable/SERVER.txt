@@ -50,5 +50,9 @@ www.js attaches them server-side to both authorized Fiddle port traffic and
 in-client commands, ignoring any client-supplied Authorization header.
 Proxied requests send X-Forwarded-Host: olympus-proxy so dcs-fiddle-server.lua's
 BYPASS_LOCAL setting does not bypass FIDDLE.AUTH.
+
+Synchronized Custom drawings (DCS F10 markups) are stored per theatre under
+olympus-markups\<theatre>.json beside olympus.json and are preserved across
+DCS mission restarts until a user loads or draws the first markup.
 A server upgrade may replace www.js. To roll back, restore your original
 www.js and matching old client. This build does not support HTTP clients.

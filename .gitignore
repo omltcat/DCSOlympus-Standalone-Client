@@ -4,6 +4,7 @@ x64
 Output
 node_modules
 hgt
+.vscode/
 
 /backend/vcpkg_installed
 
@@ -50,3 +51,5 @@ manager/manager.log
 /frontend/server/build
 /frontend/react/.vite
 scripts/python/API/olympus.json
+
+references/

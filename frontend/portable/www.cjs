@@ -7,6 +7,7 @@ const net = require("node:net");
 const tls = require("node:tls");
 const { createHash, randomBytes, timingSafeEqual } = require("node:crypto");
 const wire = require("./olympus-wire.cjs");
+const { createMarkupsService } = require("./markups-server.cjs");
 
 const clientsPath = path.join(__dirname, "../cert/clients.json");
 const DEFAULT_PATCH_CONFIG = {
@@ -330,6 +331,19 @@ const app = require("./app")(location, false);
 app.set("port", port);
 const patchConfig = loadPatchConfig(location);
 loadClients(true);
+const authenticatedSockets = new Set();
+const markupsService = createMarkupsService({
+  configDir: path.dirname(location),
+  getPatchConfig: () => patchConfig,
+  broadcast(state) {
+    const payload = Buffer.from(JSON.stringify(state), "utf8");
+    for (const sock of authenticatedSockets) {
+      if (sock.destroyed) continue;
+      try { wire.send(sock, { id: 0, op: wire.markupsEventOp }, payload); }
+      catch { sock.destroy(); }
+    }
+  }
+});
 const local = http.createServer((req, res) => {
   if (req.headers["x-olympus-internal"] !== internalKey) return res.writeHead(403).end();
   delete req.headers["x-olympus-internal"];
@@ -348,11 +362,13 @@ function accept(socket) {
   // Enforce a tight timeout until the client completes Layer-1 token authentication.
   socket.setTimeout(5000, () => socket.destroy());
   socket.on("close", () => {
+    authenticatedSockets.delete(socket);
     for (const request of active.values()) request.destroy();
     active.clear();
   });
   wire.listen(socket, (message, body) => {
     const { id, op, auth, mode } = message;
+    if (id < 1) throw Error("Invalid request ID");
     if (!client) {
       if (op !== wire.helloOp || body.length > 0) throw Error("Authentication required");
       if (isRateLimited(ip)) {
@@ -368,6 +384,7 @@ function accept(socket) {
       }
       clearAuthFailures(ip);
       client = matched;
+      authenticatedSockets.add(socket);
       socket.setTimeout(90000, () => socket.destroy());
       wire.send(socket, { id, status: 200, fiddle: client.fiddle }, Buffer.alloc(0));
       return;
@@ -379,6 +396,28 @@ function accept(socket) {
     }
     if (op === wire.clientFiddleOp) {
       forwardFiddle(socket, message, body, true);
+      return;
+    }
+    if (op === wire.markupsOp) {
+      let payload;
+      if (body.length > 0) {
+        try { payload = JSON.parse(body.toString("utf8")); }
+        catch {
+          wire.send(socket, { id, status: 400, type: "application/json" }, Buffer.from(JSON.stringify({ error: "Invalid JSON body" })));
+          return;
+        }
+      }
+      markupsService.handleAction(message.action, payload)
+        .then(state => {
+          if (!socket.destroyed) {
+            wire.send(socket, { id, status: 200, type: "application/json" }, Buffer.from(JSON.stringify(state), "utf8"));
+          }
+        })
+        .catch(error => {
+          if (!socket.destroyed) {
+            wire.send(socket, { id, status: 502, type: "application/json" }, Buffer.from(JSON.stringify({ error: error.message }), "utf8"));
+          }
+        });
       return;
     }
     if (active.has(id) || active.size >= 128) throw Error("Too many outstanding operations");
@@ -411,6 +450,12 @@ function accept(socket) {
     const request = http.request({ host: "127.0.0.1", port: local.address().port, method, path, headers, agent }, async reply => {
       try {
         const data = await wire.collect(reply);
+        if (op === "mission" && reply.statusCode === 200) {
+          try {
+            const parsed = JSON.parse(data.toString("utf8"));
+            markupsService.onMissionInfo(parsed.sessionHash, parsed.mission?.theatre);
+          } catch { /* Ignore non-JSON replies so mission polling is never disrupted. */ }
+        }
         finish(reply.statusCode, data, {
           type: reply.headers["content-type"],
           roles: reply.headers["x-enabled-command-modes"]

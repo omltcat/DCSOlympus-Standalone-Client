@@ -8,6 +8,10 @@ const helloOp = "hello";
 const fiddleOp = "fiddle";
 /** Control operation forwarding client-program-originated Fiddle commands (allowed for all clients). */
 const clientFiddleOp = "clientFiddle";
+/** Control operation for synchronized Custom drawings (DCS F10 markups). */
+const markupsOp = "markups";
+/** Server-to-client push event carrying the latest Custom drawings state (sent with id: 0). */
+const markupsEventOp = "markupsEvent";
 const limit = 64 * 1024 * 1024;
 const operations = new Map([
   ["config", ["GET", "/resources/config"]],
@@ -118,7 +122,8 @@ function listen(socket, receive) {
         const packet = socket.read(metaLength + bodyLength);
         if (!packet) return;
         const message = JSON.parse(packet.toString("utf8", 0, metaLength));
-        if (!Number.isSafeInteger(message.id) || message.id < 1) throw Error("Invalid request ID");
+        // id: 0 is reserved for server-to-client push events; request handlers enforce id >= 1.
+        if (!Number.isSafeInteger(message.id) || message.id < 0) throw Error("Invalid request ID");
         receive(message, packet.subarray(metaLength));
         metaLength = 0;
       }
@@ -141,4 +146,4 @@ async function collect(stream) {
   return Buffer.concat(chunks, size);
 }
 
-module.exports = { protocol, helloOp, fiddleOp, clientFiddleOp, identify, destination, send, listen, collect };
+module.exports = { protocol, helloOp, fiddleOp, clientFiddleOp, markupsOp, markupsEventOp, identify, destination, send, listen, collect };
