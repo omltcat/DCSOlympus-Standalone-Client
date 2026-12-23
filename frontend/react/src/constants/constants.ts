@@ -365,6 +365,7 @@ export enum OlympusState {
   AUDIO = "Audio",
   AIRBASE = "Airbase",
   GAME_MASTER = "Game master",
+  FLAGS = "Flags",
   IMPORT_EXPORT = "Import/export",
   WARNING = "Warning modal",
   DATABASE_EDITOR = "Database editor",

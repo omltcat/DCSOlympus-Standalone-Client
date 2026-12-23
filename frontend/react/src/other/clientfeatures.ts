@@ -33,3 +33,13 @@ export function isFiddleUiEnabled(): boolean {
 export function isCustomDrawingsEnabled(): boolean {
   return document.querySelector<HTMLMetaElement>('meta[name="olympus-custom-drawings"]')?.content === "true";
 }
+
+/**
+ * Determine whether the Game-Master-only Flags panel should be shown.
+ * Enabled in portable builds alongside Custom drawings where `/client/fiddle/mission/...` is available.
+ *
+ * @returns True when the Flags sidebar tab and menu should be enabled.
+ */
+export function isFlagsUiEnabled(): boolean {
+  return isCustomDrawingsEnabled();
+}

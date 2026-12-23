@@ -1,21 +1,27 @@
-import { isSrsUiEnabled } from "../../other/clientfeatures";
+import { isFlagsUiEnabled, isSrsUiEnabled } from "../../other/clientfeatures";
 import { useTranslation } from "../language";
 import React, { useEffect, useState } from "react";
 import { OlStateButton } from "../components/olstatebutton";
-import { faGamepad, faPencil, faEllipsisV, faCog, faQuestionCircle, faPlusSquare, faVolumeHigh, faJ, faCrown, faA, faDatabase } from "@fortawesome/free-solid-svg-icons";
+import { faGamepad, faPencil, faEllipsisV, faCog, faQuestionCircle, faPlusSquare, faVolumeHigh, faJ, faCrown, faA, faDatabase, faFlag } from "@fortawesome/free-solid-svg-icons";
 import { getApp } from "../../olympusapp";
-import { NO_SUBSTATE, OlympusState, OlympusSubState, SpawnSubState } from "../../constants/constants";
-import { AppStateChangedEvent } from "../../events";
+import { GAME_MASTER, NO_SUBSTATE, OlympusState, OlympusSubState, SpawnSubState } from "../../constants/constants";
+import { AppStateChangedEvent, CommandModeOptionsChangedEvent } from "../../events";
 
 export function SideBar() {
   const t = useTranslation();
   const [appState, setAppState] = useState(OlympusState.NOT_INITIALIZED);
   const [appSubState, setAppSubState] = useState(NO_SUBSTATE as OlympusSubState);
+  const [commandMode, setCommandMode] = useState<string>(
+    () => getApp()?.getMissionManager()?.getCommandModeOptions()?.commandMode ?? ""
+  );
 
   useEffect(() => {
     AppStateChangedEvent.on((state, subState) => {
       setAppState(state);
       setAppSubState(subState);
+    });
+    CommandModeOptionsChangedEvent.on((options) => {
+      setCommandMode(options.commandMode);
     });
   }, []);
 
@@ -92,6 +98,17 @@ export function SideBar() {
             tooltip="Hide/show AWACS menu"
             tooltipPosition="side"
           ></OlStateButton>{*/}
+          {isFlagsUiEnabled() && commandMode === GAME_MASTER && (
+            <OlStateButton
+              onClick={() => {
+                getApp().setState(appState !== OlympusState.FLAGS ? OlympusState.FLAGS : OlympusState.IDLE);
+              }}
+              checked={appState === OlympusState.FLAGS}
+              icon={faFlag}
+              tooltip={t("Hide/show flags menu")}
+              tooltipPosition="side"
+            ></OlStateButton>
+          )}
           <OlStateButton
             onClick={() => {
               getApp().setState(appState !== OlympusState.GAME_MASTER ? OlympusState.GAME_MASTER : OlympusState.IDLE);

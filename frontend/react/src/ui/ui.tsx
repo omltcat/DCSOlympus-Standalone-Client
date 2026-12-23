@@ -1,4 +1,4 @@
-import { isSrsUiEnabled } from "../other/clientfeatures";
+import { isFlagsUiEnabled, isSrsUiEnabled } from "../other/clientfeatures";
 import { useTranslation } from "./language";
 import React, { useEffect, useState } from "react";
 import "./ui.css";
@@ -25,6 +25,7 @@ import { KeybindModal } from "./modals/keybindmodal";
 import { UnitExplosionMenu } from "./panels/unitexplosionmenu";
 import { AppStateChangedEvent, ServerStatusUpdatedEvent } from "../events";
 import { GameMasterMenu } from "./panels/gamemastermenu";
+import { FlagsMenu } from "./panels/flagsmenu";
 import { InfoBar } from "./panels/infobar";
 import { HotGroupBar } from "./panels/hotgroupsbar";
 import { SpawnContextMenu } from "./contextmenus/spawncontextmenu";
@@ -108,6 +109,9 @@ export function UI() {
               <AudioMenu open={appState === OlympusState.AUDIO} onClose={() => getApp().setState(OlympusState.IDLE)} />
             )}
             <GameMasterMenu open={appState === OlympusState.GAME_MASTER} onClose={() => getApp().setState(OlympusState.IDLE)} />
+            {isFlagsUiEnabled() && (
+              <FlagsMenu open={appState === OlympusState.FLAGS} onClose={() => getApp().setState(OlympusState.IDLE)} />
+            )}
             <UnitExplosionMenu
               open={appState === OlympusState.UNIT_CONTROL && appSubState === UnitControlSubState.UNIT_EXPLOSION_MENU}
               onClose={() => {}}
