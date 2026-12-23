@@ -1,7 +1,7 @@
 import { isFiddleUiEnabled, isSrsUiEnabled } from "../../other/clientfeatures";
 import { useTranslation } from "../language";
 import { faCompass } from "@fortawesome/free-regular-svg-icons";
-import { faCamera, faDesktop, faDrawPolygon, faFlag, faObjectGroup, faSkull, faTerminal, faTriangleExclamation, faVolumeHigh, faWifi } from "@fortawesome/free-solid-svg-icons";
+import { faBorderAll, faCamera, faDesktop, faDrawPolygon, faFlag, faObjectGroup, faSkull, faTerminal, faTriangleExclamation, faVolumeHigh, faWifi } from "@fortawesome/free-solid-svg-icons";
 import React, { useEffect, useRef, useState } from "react";
 import { FaCheck, FaRedo, FaSpinner } from "react-icons/fa";
 import { FaChevronLeft, FaChevronRight, FaFloppyDisk } from "react-icons/fa6";
@@ -688,6 +688,13 @@ export function Header() {
             icon={faObjectGroup}
             className={""}
             tooltip={t("Enable/disable ground unit clustering")}
+          />
+          <OlRoundStateButton
+            onClick={() => getApp().getMap().setOption("showMGRSGrid", !mapOptions.showMGRSGrid)}
+            checked={mapOptions.showMGRSGrid}
+            icon={faBorderAll}
+            className={""}
+            tooltip={t("Hide/show MGRS grid")}
           />
         </div>
 

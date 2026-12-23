@@ -472,6 +472,7 @@ export const MAP_OPTIONS_DEFAULTS: MapOptions = {
   showMissionNavpoints: false,
   clusterGroundUnits: true,
   showUnitCallsigns: true,
+  showMGRSGrid: false,
 };
 
 export const MAP_HIDDEN_TYPES_DEFAULTS = {

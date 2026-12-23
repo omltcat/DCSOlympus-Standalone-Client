@@ -35,6 +35,7 @@ export type MapOptions = {
   showMissionNavpoints: boolean;
   clusterGroundUnits: boolean;
   showUnitCallsigns: boolean;
+  showMGRSGrid: boolean;
 };
 
 export type AudioOptions = {

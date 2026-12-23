@@ -70,6 +70,7 @@ import { SmokeMarker } from "./markers/smokemarker";
 import { Measure } from "./measure";
 import { FlakMarker } from "./markers/flakmarker";
 import { MapMouseHandler } from "./mapMouseHandler";
+import { MGRSGridLayer } from "./mgrsgrid";
 
 /* Register the handler for the box selection */
 L.Map.addInitHook("addHandler", "boxSelect", BoxSelect);
@@ -80,6 +81,7 @@ export class Map extends L.Map {
   /* Options */
   #options: MapOptions = MAP_OPTIONS_DEFAULTS;
   #hiddenTypes: MapHiddenTypes = MAP_HIDDEN_TYPES_DEFAULTS;
+  #mgrsGridLayer: MGRSGridLayer = new MGRSGridLayer();
 
   /* Map layers */
   #theatre: string = "";
@@ -264,6 +266,11 @@ export class Map extends L.Map {
       //TODO if (options.AWACSMode && this.#layerName !== "AWACS") this.setLayerName("AWACS");
 
       this.updateMinimap();
+      if (options.showMGRSGrid) {
+        if (!this.hasLayer(this.#mgrsGridLayer)) this.#mgrsGridLayer.addTo(this);
+      } else if (this.hasLayer(this.#mgrsGridLayer)) {
+        this.removeLayer(this.#mgrsGridLayer);
+      }
     });
 
     ConfigLoadedEvent.on((config: OlympusConfig) => {

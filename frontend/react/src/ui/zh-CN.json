@@ -908,5 +908,7 @@
   "Click map to add vertices; double-click or press Esc to stop drawing ({count}/3+).": "点击地图添加顶点，双击或按Esc结束绘制（{count}/3+）。",
   "Click map to add points; double-click or press Esc to stop drawing ({count}/2+).": "点击地图添加节点，双击或按Esc结束绘制（{count}/2+）。",
   "Drag text to reposition, adjust text and style, then click Save.": "拖动文字重新定位，调整文字和样式，然后点击保存应用修改。",
-  "Drag handles to move or reshape. Click midpoint dots to add vertices; right-click a vertex to remove it. Click Save to apply.": "拖动控制点移动或调整形状；点击中点圆点新增顶点，右键顶点可删除。点击保存应用修改。"
+  "Drag handles to move or reshape. Click midpoint dots to add vertices; right-click a vertex to remove it. Click Save to apply.": "拖动控制点移动或调整形状；点击中点圆点新增顶点，右键顶点可删除。点击保存应用修改。",
+  "Hide/show MGRS grid": "隐藏/显示 MGRS 网格",
+  "Show MGRS grid": "显示 MGRS 网格"
 }
